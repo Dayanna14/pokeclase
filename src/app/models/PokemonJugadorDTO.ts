@@ -8,6 +8,7 @@ export class PokemonJugadorDTO {
   ataque: number = 0;
   defensa: number = 0;
   imagen: string = '';
+  equipo: number[] = []; // ids de la PokéAPI de los 2 Pokémon atrapados que lo acompañan
   victorias: number = 0;
   derrotas: number = 0;
 }

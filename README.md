@@ -114,6 +114,12 @@ src/app/
 
 ---
 
+## 5.0 Cómo se unen los juegos
+- **Adivinar = atrapar:** cada Pokémon que adivinas en «¿Quién es?» queda en tu Pokédex (tabla `capturas`).
+- **Puntos extra:** tu mejor puntaje da +1 punto cada 10 (tope +30). Por ejemplo, 150 pts = 115 puntos para repartir. La clase `Pokemon` recibe `puntosMaximos` en el constructor.
+- **Equipo de 3:** tu líder programado + 2 atrapados. En batalla, cuando uno se debilita entra el siguiente, y puedes **cambiar** de Pokémon (gasta el turno). Un equipo es una lista de objetos: `Pokemon[]`.
+- El Gran Torneo sigue siendo 1 vs 1 entre los líderes.
+
 ## 5.1 Novedades
 - **Arena animada:** los Pokémon flotan, saltan al atacar, lanzan proyectiles según su tipo (💧🔥⚡🍃🪨⭐), tiemblan al recibir golpes, se caen al perder y saltan al ganar. Componente reutilizable `arenacomponent`.
 - **Sonidos** generados con la Web Audio API (`sonidoservice.ts`), con botón 🔊/🔇 en el menú.

@@ -19,3 +19,6 @@
 .opcion.incorrecta { background: var(--pink); color: #0a0a12; border-color: var(--pink); }
 .opcion.apagada { opacity: .4; }
 @media (max-width: 520px) { .escena { height: 220px; } .pokemon { height: 200px; width: 200px; } }
+.atrapados { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
+.atrapados img { width: 64px; height: 64px; object-fit: contain; background: #ffffff10; border-radius: 12px; }
+.extra { font-size: 18px; color: var(--lime); }

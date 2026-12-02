@@ -28,3 +28,6 @@ pre { background: #0b0b14; border: 1px solid var(--line); border-radius: 14px; p
 .opcion-img:hover { border-color: var(--cyan); }
 .opcion-img.elegida { border-color: var(--sun); box-shadow: 0 0 16px rgba(253,224,71,.5); }
 .buscador { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #0b0b14; color: #fff; padding: 0 14px; font: 16px Nunito, sans-serif; margin-bottom: 10px; }
+.bonus { font-size: 18px; color: var(--lime); margin: 8px 0 0; }
+.opcion-img.equipo { aspect-ratio: auto; display: grid; justify-items: center; color: var(--ink); font: 700 12px Nunito, sans-serif; }
+.opcion-img.equipo img { width: 64px; height: 64px; }

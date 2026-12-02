@@ -1,6 +1,7 @@
 <section class="contenedor">
   <h1>Crea tu Pokémon con código</h1>
-  <p class="subtitulo">Vas a crear un <b>objeto</b> de la clase <code>Pokemon</code>. Reparte <b>{{ maximo }} puntos</b> entre vida, ataque y defensa. ¡Piensa bien tu estrategia!</p>
+  <p class="subtitulo">Vas a crear un <b>objeto</b> de la clase <code>Pokemon</code>. Reparte tus puntos entre vida, ataque y defensa. ¡Piensa bien tu estrategia!</p>
+  <p class="bonus">⭐ Tienes <b>100</b> + <b>{{ bonus }} extra</b> por adivinar = <b>{{ maximo }} puntos</b>. @if (bonus < 30) { <span class="hint">Juega «¿Quién es?» para ganar más (máximo +30).</span> }</p>
 
   <div class="grid2 zona">
     <div class="tarjeta">
@@ -54,12 +55,33 @@
           }
         </div>
       } @else {
-        <input class="buscador" type="search" placeholder="🔍 Buscar Pokémon…" [value]="buscarImagen" (input)="buscarImagen = $any($event.target).value" aria-label="Buscar Pokémon" />
+        @if (capturas.length) {
+          <div class="cuadricula">
+            @for (c of capturas; track c.pokeid) {
+              <button type="button" class="opcion-img" [class.elegida]="imagen === sprite(c.pokeid)" (click)="elegirImagen(sprite(c.pokeid))" [title]="c.nombre"><img [src]="sprite(c.pokeid)" [alt]="c.nombre" loading="lazy" /></button>
+            }
+          </div>
+        } @else {
+          <p class="hint">🔒 Todavía no atrapaste ningún Pokémon. Ve a <b>«¿Quién es ese Pokémon?»</b>: cada uno que adivines aparece aquí.</p>
+        }
+      }
+      <p class="hint">Después de elegir, aprieta <b>Guardar mi Pokémon</b>.</p>
+    </div>
+
+    <div class="tarjeta galeria">
+      <h2>4. Arma tu equipo 👥</h2>
+      <p class="hint">Tu Pokémon es el <b>líder</b>. Elige hasta <b>2 Pokémon que atrapaste</b> para que peleen con él: cuando uno se debilita, entra el siguiente. Equipo: <b>{{ 1 + equipo.length }} / 3</b></p>
+      @if (capturas.length) {
         <div class="cuadricula">
-          @for (p of realesFiltrados; track p.sprite) {
-            <button type="button" class="opcion-img" [class.elegida]="imagen === p.sprite" (click)="elegirImagen(p.sprite)" [title]="p.nombre"><img [src]="p.sprite" [alt]="p.nombre" loading="lazy" /></button>
+          @for (c of capturas; track c.pokeid) {
+            <button type="button" class="opcion-img equipo" [class.elegida]="equipo.includes(c.pokeid)" (click)="alternarEquipo(c.pokeid)" [title]="c.nombre">
+              <img [src]="sprite(c.pokeid)" [alt]="c.nombre" loading="lazy" />
+              <small>{{ c.nombre }}</small>
+            </button>
           }
         </div>
+      } @else {
+        <p class="hint">🔒 Atrapa Pokémon en «¿Quién es ese Pokémon?» para sumarlos a tu equipo. Sin ellos, pelearás solo con tu líder.</p>
       }
       <p class="hint">Después de elegir, aprieta <b>Guardar mi Pokémon</b>.</p>
     </div>
@@ -73,8 +95,8 @@
   vida: number;    ataque: number;    defensa: number;
 
   // CONSTRUCTOR: se ejecuta al hacer "new" y valida los datos
-  constructor(nombre, tipo, vida, ataque, defensa) {{ '{' }}
-    if (vida + ataque + defensa &gt; 100) throw new Error("¡Te pasaste de 100 puntos!");
+  constructor(nombre, tipo, vida, ataque, defensa, puntosMaximos = 100) {{ '{' }}
+    if (vida + ataque + defensa &gt; puntosMaximos) throw new Error("¡Te pasaste de tus puntos!");
   {{ '}' }}
 
   // MÉTODOS: lo que el objeto puede hacer

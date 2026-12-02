@@ -20,3 +20,12 @@
 .rival img { width: 80px; height: 80px; object-fit: contain; }
 .rival .nombre { font: 700 20px Fredoka, sans-serif; }
 @media (max-width: 760px) { .botones-turno { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.equipos { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.equipo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.miembro { display: grid; justify-items: center; width: 74px; padding: 4px; border-radius: 12px; border: 2px solid var(--line); background: var(--card2); color: var(--ink); font: 700 11px Nunito, sans-serif; cursor: pointer; }
+.miembro img { width: 48px; height: 48px; object-fit: contain; }
+.miembro small { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.miembro.activo { border-color: var(--sun); box-shadow: 0 0 14px rgba(253,224,71,.4); }
+.miembro.caido { opacity: .35; filter: grayscale(1); }
+button.miembro:disabled { cursor: default; }
+button.miembro:not(:disabled):hover { border-color: var(--cyan); transform: translateY(-2px); }

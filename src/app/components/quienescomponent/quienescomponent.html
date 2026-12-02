@@ -1,12 +1,13 @@
 <section class="contenedor">
   <h1>¿Quién es ese Pokémon?</h1>
-  <p class="subtitulo">Adivina la silueta. Cada acierto vale 10 puntos y la racha suma más. Tienes {{ DURACION }} segundos.</p>
+  <p class="subtitulo">Cada Pokémon que adivinas <b>queda atrapado</b> en tu Pokédex y lo puedes usar en tu equipo. Tus puntos te dan <b>puntos extra</b> para crear tu Pokémon. Tienes {{ DURACION }} segundos.</p>
 
   <div class="tarjeta juego">
     <div class="marcador">
       <span class="dato">⏱️ <b [class.urgente]="tiempo <= 10">{{ tiempo }}s</b></span>
       <span class="dato">⭐ <b>{{ puntos }}</b> pts</span>
       <span class="dato">🔥 Racha <b>{{ racha }}</b></span>
+      <span class="dato">🎯 Atrapados <b>{{ atrapados.length }}</b></span>
     </div>
 
     @switch (estado) {
@@ -21,7 +22,13 @@
       @case ('fin') {
         <div class="centro">
           <p class="grande">¡Se acabó el tiempo!</p>
-          <p class="resultado">{{ puntos }} puntos · {{ aciertos }} aciertos</p>
+          <p class="resultado">{{ puntos }} puntos · {{ atrapados.length }} Pokémon atrapados</p>
+          @if (atrapados.length) {
+            <div class="atrapados">
+              @for (a of atrapados; track a.id) { <img [src]="a.imagen" [alt]="a.nombre" [title]="a.nombre" /> }
+            </div>
+          }
+          <p class="extra">⭐ Tienes <b>+{{ bonus }} puntos extra</b> para crear tu Pokémon (máximo +30).</p>
           @if (guardado) { <p class="aviso ok">Tu puntaje ya está en el ranking.</p> }
           <div class="botones">
             <button class="btn" type="button" (click)="empezar()">Jugar otra vez</button>
@@ -35,7 +42,7 @@
           <div class="escena">
             <img class="pokemon" [class.silueta]="!elegido" [src]="actual.imagen" [alt]="elegido ? actual.nombre : 'Silueta de un Pokémon'" />
             @if (elegido) {
-              <p class="revelado" [class.bien]="elegido.id === actual.id">{{ elegido.id === actual.id ? '¡Correcto!' : '¡Era ' + actual.nombre + '!' }}</p>
+              <p class="revelado" [class.bien]="elegido.id === actual.id">{{ elegido.id === actual.id ? '¡Atrapaste a ' + actual.nombre + '!' : '¡Era ' + actual.nombre + '! Se escapó…' }}</p>
             }
           </div>
           <div class="opciones">

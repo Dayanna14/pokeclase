@@ -62,6 +62,12 @@ export class Arenacomponent {
     this.cdr.detectChanges();
   }
 
+  /** Un Pokémon entra a la batalla (al empezar o al cambiar). */
+  entrada(lado: Lado): void {
+    this.momentaneo(lado, 'entrando', 600);
+    this.cdr.detectChanges();
+  }
+
   defensa(lado: Lado): void {
     this.flotar(lado, '🛡️', 'icono');
     this.cdr.detectChanges();

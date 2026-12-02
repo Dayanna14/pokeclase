@@ -35,9 +35,8 @@ export class Pokeapiservice {
     return this.lista$;
   }
 
-  // Trae un Pokémon salvaje al azar y lo convierte en un OBJETO de nuestra clase Pokemon
-  salvajeAleatorio(): Observable<{ pokemon: Pokemon; imagen: string }> {
-    const id = 1 + Math.floor(Math.random() * this.CANTIDAD);
+  // Trae un Pokémon por su número y lo convierte en un OBJETO de nuestra clase Pokemon
+  porId(id: number): Observable<{ pokemon: Pokemon; imagen: string }> {
     return this.http.get<any>(`${this.apiURL}/pokemon/${id}`).pipe(
       map(p => {
         const stat = (n: string) => p.stats.find((s: any) => s.stat.name === n)?.base_stat ?? 50;
@@ -51,6 +50,15 @@ export class Pokeapiservice {
         return { pokemon: new Pokemon(nombre, this.traducirTipo(p.types[0].type.name), vida, ataque, defensa), imagen: `${this.imagenesURL}/${id}.png` };
       }),
     );
+  }
+
+  // Un Pokémon salvaje al azar
+  salvajeAleatorio(): Observable<{ pokemon: Pokemon; imagen: string }> {
+    return this.porId(1 + Math.floor(Math.random() * this.CANTIDAD));
+  }
+
+  imagenDe(id: number): string {
+    return `${this.imagenesURL}/${id}.png`;
   }
 
   private traducirTipo(tipo: string): string {

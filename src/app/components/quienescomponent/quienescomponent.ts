@@ -8,6 +8,9 @@ import { Avatarservice } from '../../services/avatarservice';
 import { PokemonApiDTO } from '../../models/PokemonApiDTO';
 import { PuntajeDTOInsert } from '../../models/PuntajeDTOInsert';
 import { Sonidoservice } from '../../services/sonidoservice';
+import { Capturaservice } from '../../services/capturaservice';
+import { CapturaDTO } from '../../models/CapturaDTO';
+import { bonusPorPuntaje } from '../../core/utils/bonus';
 import { lanzarConfeti } from '../../core/utils/confeti';
 
 @Component({
@@ -29,6 +32,8 @@ export class Quienescomponent implements OnInit, OnDestroy {
   aciertos = 0;
   tiempo = this.DURACION;
   guardado = false;
+  atrapados: PokemonApiDTO[] = []; // los que adivinó en esta partida
+  mejorAntes = 0;
 
   private reloj?: ReturnType<typeof setInterval>;
 
@@ -38,6 +43,7 @@ export class Quienescomponent implements OnInit, OnDestroy {
     private jS: Jugadorservice,
     private aS: Avatarservice,
     private sS: Sonidoservice,
+    private cS: Capturaservice,
     private cdr: ChangeDetectorRef,
     private snackBar: MatSnackBar,
   ) {}
@@ -61,7 +67,13 @@ export class Quienescomponent implements OnInit, OnDestroy {
     clearInterval(this.reloj);
   }
 
+  get bonus(): number {
+    return bonusPorPuntaje(Math.max(this.puntos, this.mejorAntes));
+  }
+
   empezar(): void {
+    this.atrapados = [];
+    this.pS.mejor(this.jS.getNombre()).subscribe({ next: m => (this.mejorAntes = m), error: () => {} });
     this.puntos = 0; this.racha = 0; this.aciertos = 0; this.tiempo = this.DURACION; this.guardado = false;
     this.estado = 'jugando';
     this.siguiente();
@@ -94,6 +106,8 @@ export class Quienescomponent implements OnInit, OnDestroy {
       this.aciertos++;
       this.puntos += 10 + Math.min(this.racha - 1, 5) * 2; // la racha da puntos extra
       this.sS.acierto();
+      // ¡Lo atrapaste! Queda en tu Pokédex
+      if (this.actual && !this.atrapados.some(a => a.id === this.actual!.id)) this.atrapados.push(this.actual);
     } else {
       this.racha = 0;
       this.sS.error();
@@ -110,6 +124,12 @@ export class Quienescomponent implements OnInit, OnDestroy {
     if (this.puntos === 0) return;
     this.sS.victoria();
     lanzarConfeti(80);
+
+    // Guarda los Pokémon atrapados en la Pokédex del alumno
+    if (this.atrapados.length) {
+      const capturas: CapturaDTO[] = this.atrapados.map(a => ({ alumno: this.jS.getNombre(), pokeid: a.id, nombre: a.nombre }));
+      this.cS.insert(capturas).subscribe({ error: () => this.notificar('No se pudieron guardar tus Pokémon atrapados.', 'error') });
+    }
 
     const puntaje: PuntajeDTOInsert = {
       alumno: this.jS.getNombre(),

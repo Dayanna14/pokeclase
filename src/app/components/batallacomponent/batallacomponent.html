@@ -1,6 +1,6 @@
 <section class="contenedor">
   <h1>Batallas Pokémon ⚔️</h1>
-  <p class="subtitulo">Reta a tus compañeros o a un Pokémon salvaje. En cada turno tú eliges qué hacer. ¡Cada victoria suma en el ranking!</p>
+  <p class="subtitulo">Pelea con tu equipo de hasta 3 Pokémon contra el equipo de un compañero o contra salvajes. Cuando uno se debilita, entra el siguiente. ¡Cada victoria suma en el ranking!</p>
 
   @if (cargando) {
     <p class="hint">Cargando entrenadores…</p>
@@ -12,12 +12,32 @@
       <a class="btn" routerLink="/crea-tu-pokemon">Crear mi Pokémon con código →</a>
     </div>
   } @else {
+    @if (preparando) { <p class="aviso info">Preparando los equipos…</p> }
     @if (yo && rival) {
       <div class="zona-batalla">
         <app-arenacomponent [izq]="yo" [der]="rival" [ganador]="ganador" />
 
+        <div class="equipos">
+          <div class="equipo">
+            <span class="hint">Tu equipo</span>
+            @for (m of equipoYo; track $index; let i = $index) {
+              <button type="button" class="miembro" [class.activo]="i === iYo" [class.caido]="!m.objeto.estaVivo()"
+                      [disabled]="!miTurno || !enCurso || i === iYo || !m.objeto.estaVivo()" (click)="cambiar(i)"
+                      [title]="m.objeto.estaVivo() && i !== iYo ? 'Cambiar a ' + m.objeto.nombre : m.objeto.nombre">
+                <img [src]="m.imagen" [alt]="m.objeto.nombre" /><small>{{ m.objeto.nombre }}</small>
+              </button>
+            }
+          </div>
+          <div class="equipo lado-rival">
+            <span class="hint">Rival</span>
+            @for (m of equipoRival; track $index; let i = $index) {
+              <span class="miembro" [class.activo]="i === iRival" [class.caido]="!m.objeto.estaVivo()"><img [src]="m.imagen" [alt]="m.objeto.nombre" /><small>{{ m.objeto.nombre }}</small></span>
+            }
+          </div>
+        </div>
+
         <div class="tarjeta acciones-turno">
-          @if (enCurso && miTurno) {
+          @if (enCurso && miTurno && yo.objeto.estaVivo()) {
             <p class="turno">🎮 ¡Tu turno! ¿Qué hace {{ yo.objeto.nombre }}?</p>
             <div class="botones-turno">
               <button class="btn" type="button" (click)="jugar('atacar')">⚔️ Atacar<small>atacar()</small></button>
@@ -25,11 +45,12 @@
               <button class="btn verde" type="button" (click)="jugar('defender')">🛡️ Defenderse<small>el próximo golpe: la mitad</small></button>
               <button class="btn gris" type="button" (click)="jugar('curarse')" [disabled]="yo.objeto.curasRestantes === 0">❤️ Curarse<small>quedan {{ yo.objeto.curasRestantes }}</small></button>
             </div>
+            @if (equipoYo.length > 1) { <p class="hint">🔄 También puedes <b>cambiar de Pokémon</b> tocando a uno de tu equipo (gasta el turno).</p> }
           } @else if (enCurso) {
             <p class="turno espera">⏳ {{ rival.objeto.nombre }} está pensando…</p>
           } @else if (ganador) {
-            <p class="turno">{{ ganador === 'izq' ? '🏆 ¡Ganaste! +1 victoria en el ranking.' : '😵 Perdiste. Prueba otra estrategia o cambia tu Pokémon.' }}</p>
-            <button class="btn" type="button" (click)="rival.dto ? retar(rival.dto) : retarSalvaje()">🔁 Revancha</button>
+            <p class="turno">{{ ganador === 'izq' ? '🏆 ¡Ganaste! +1 victoria en el ranking.' : '😵 Perdiste. Prueba otra estrategia o cambia tu equipo.' }}</p>
+            <button class="btn" type="button" (click)="revancha()">🔁 Revancha</button>
           }
         </div>
         <div class="tarjeta registro codigo">
@@ -44,7 +65,7 @@
         <div class="acciones">
           <input class="buscador" type="search" placeholder="🔍 Buscar compañero…" [value]="buscar" (input)="buscar = $any($event.target).value" aria-label="Buscar rival" />
           <button class="btn gris" type="button" (click)="listar()">🔄 Actualizar</button>
-          <button class="btn rosa" type="button" (click)="retarSalvaje()" [disabled]="enCurso">🌿 Pokémon salvaje</button>
+          <button class="btn rosa" type="button" (click)="retarSalvaje()" [disabled]="enCurso || preparando">🌿 Equipo salvaje</button>
         </div>
       </div>
       <p class="hint">Tu Pokémon: <b>{{ miDTO.nombre }}</b> ({{ miDTO.tipo | tipoemoji }}) · {{ miDTO.victorias }} victorias · {{ miDTO.derrotas }} derrotas</p>
@@ -56,6 +77,7 @@
               <span class="nombre">{{ r.nombre }}</span>
               <span class="hint">{{ r.tipo | tipoemoji }} · de {{ r.alumno }}</span>
               <span class="hint">❤️ {{ r.vida }} ⚔️ {{ r.ataque }} 🛡️ {{ r.defensa }} · 🏆 {{ r.victorias }}</span>
+              <span class="hint">👥 Equipo de {{ 1 + r.equipo.length }}</span>
             </button>
           }
         </div>

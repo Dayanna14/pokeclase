@@ -9,6 +9,10 @@ import { Avatarservice } from '../../services/avatarservice';
 import { TipoemojiPipe } from '../../pipes/tipoemoji-pipe';
 import { Pokeapiservice } from '../../services/pokeapiservice';
 import { esNombreInapropiado } from '../../core/utils/filtro-nombres';
+import { Capturaservice } from '../../services/capturaservice';
+import { Puntajeservice } from '../../services/puntajeservice';
+import { CapturaDTO } from '../../models/CapturaDTO';
+import { bonusPorPuntaje } from '../../core/utils/bonus';
 
 @Component({
   selector: 'app-creapokemoncomponent',
@@ -23,18 +27,25 @@ export class Creapokemoncomponent implements OnInit {
   guardando = false;
   guardado = false;
   readonly tipos = Pokemon.TIPOS;
-  readonly maximo = Pokemon.PUNTOS_MAXIMOS;
+  bonus = 0; // puntos extra ganados adivinando
+  capturas: CapturaDTO[] = [];
+  equipo: number[] = []; // ids de los 2 Pokémon atrapados que lo acompañan
+
+  get maximo(): number {
+    return Pokemon.PUNTOS_MAXIMOS + this.bonus;
+  }
 
   // Apariencia: un robot generado o un Pokémon real de la PokéAPI
   imagen = '';
   pestana: 'robots' | 'pokemon' = 'robots';
   robots: string[] = [];
-  pokemonesReales: { nombre: string; sprite: string }[] = [];
   buscarImagen = '';
 
   constructor(
     private pjS: Pokemonjugadorservice,
     private pokeS: Pokeapiservice,
+    private cS: Capturaservice,
+    private pS: Puntajeservice,
     private jS: Jugadorservice,
     public aS: Avatarservice,
     private cdr: ChangeDetectorRef,
@@ -43,13 +54,11 @@ export class Creapokemoncomponent implements OnInit {
 
   ngOnInit(): void {
     this.robots = this.aS.robots();
-    this.pokeS.list().subscribe({
-      next: data => {
-        this.pokemonesReales = data.map(p => ({ nombre: p.nombre, sprite: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png` }));
-        this.cdr.detectChanges();
-      },
-      error: () => {},
-    });
+    const alumno = this.jS.getNombre();
+    // Puntos extra según su mejor puntaje adivinando
+    this.pS.mejor(alumno).subscribe({ next: m => { this.bonus = bonusPorPuntaje(m); this.leerCodigo(); this.cdr.detectChanges(); }, error: () => {} });
+    // Los Pokémon que atrapó (para su apariencia y su equipo)
+    this.cS.list(alumno).subscribe({ next: c => { this.capturas = c; this.cdr.detectChanges(); }, error: () => {} });
     this.leerCodigo();
     // Si ya creó uno antes, lo mostramos en el código
     this.pjS.buscarPorAlumno(this.jS.getNombre()).subscribe({
@@ -58,6 +67,7 @@ export class Creapokemoncomponent implements OnInit {
           this.codigo = `const miPokemon = new Pokemon("${p.nombre}", "${p.tipo}", ${p.vida}, ${p.ataque}, ${p.defensa});`;
           this.guardado = true;
           this.imagen = p.imagen ?? '';
+          this.equipo = p.equipo ?? [];
           this.leerCodigo();
         }
         this.cdr.detectChanges();
@@ -70,9 +80,15 @@ export class Creapokemoncomponent implements OnInit {
     return this.pokemon ? (this.imagen || this.aS.dePokemon(this.pokemon.nombre, this.pokemon.tipo)) : '';
   }
 
-  get realesFiltrados() {
-    const t = this.buscarImagen.trim().toLowerCase();
-    return t ? this.pokemonesReales.filter(p => p.nombre.toLowerCase().includes(t)) : this.pokemonesReales;
+  sprite(id: number): string {
+    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+  }
+
+  // Elige o quita un Pokémon atrapado del equipo (máximo 2)
+  alternarEquipo(id: number): void {
+    if (this.equipo.includes(id)) this.equipo = this.equipo.filter(x => x !== id);
+    else if (this.equipo.length < 2) this.equipo = [...this.equipo, id];
+    this.guardado = false;
   }
 
   elegirImagen(url: string): void {
@@ -106,7 +122,7 @@ export class Creapokemoncomponent implements OnInit {
     try {
       // Aquí se ejecuta el CONSTRUCTOR de la clase, que valida los datos
       if (esNombreInapropiado(m[1])) throw new Error('Ese nombre no está permitido 🙅 Elige otro.');
-      this.pokemon = new Pokemon(m[1].trim(), m[2].trim().toLowerCase(), Number(m[3]), Number(m[4]), Number(m[5]));
+      this.pokemon = new Pokemon(m[1].trim(), m[2].trim().toLowerCase(), Number(m[3]), Number(m[4]), Number(m[5]), this.maximo);
       this.error = '';
     } catch (e) {
       this.error = (e as Error).message;
@@ -124,6 +140,7 @@ export class Creapokemoncomponent implements OnInit {
       ataque: this.pokemon.ataque,
       defensa: this.pokemon.defensa,
       imagen: this.imagen,
+      equipo: this.equipo,
     };
     this.guardando = true;
     this.pjS.guardar(dto).subscribe({

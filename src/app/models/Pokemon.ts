@@ -23,6 +23,7 @@ export class Pokemon {
     public vida: number,
     public ataque: number,
     public defensa: number,
+    puntosMaximos: number = Pokemon.PUNTOS_MAXIMOS, // 100 + los puntos extra que ganó adivinando
   ) {
     // El constructor valida los datos: así nadie hace trampa 😉
     if (!nombre || nombre.length > 14) throw new Error('El nombre debe tener entre 1 y 14 letras.');
@@ -31,8 +32,8 @@ export class Pokemon {
       if (!Number.isInteger(valor) || valor < 1) throw new Error(`${atributo} debe ser un número entero mayor que 0.`);
     }
     const total = vida + ataque + defensa;
-    if (total > Pokemon.PUNTOS_MAXIMOS) {
-      throw new Error(`Usaste ${total} puntos y el máximo es ${Pokemon.PUNTOS_MAXIMOS}. Quítale ${total - Pokemon.PUNTOS_MAXIMOS}.`);
+    if (total > puntosMaximos) {
+      throw new Error(`Usaste ${total} puntos y tu máximo es ${puntosMaximos}. Quítale ${total - puntosMaximos}.`);
     }
     this.vidaActual = this.vidaMaxima;
   }

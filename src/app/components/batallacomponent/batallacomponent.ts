@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Observable, forkJoin, map, of } from 'rxjs';
 import { Pokemon } from '../../models/Pokemon';
 import { PokemonJugadorDTO } from '../../models/PokemonJugadorDTO';
 import { Pokemonjugadorservice } from '../../services/pokemonjugadorservice';
@@ -12,8 +13,9 @@ import { TipoemojiPipe } from '../../pipes/tipoemoji-pipe';
 import { Arenacomponent, LuchadorArena } from '../arenacomponent/arenacomponent';
 import { Accion, ejecutarAccion, elegirAccion } from '../../core/utils/ia-batalla';
 import { lanzarConfeti } from '../../core/utils/confeti';
+import { BONUS_MAXIMO } from '../../core/utils/bonus';
 
-interface Luchador extends LuchadorArena { dto: PokemonJugadorDTO | null; }
+type Lado = 'izq' | 'der';
 
 @Component({
   selector: 'app-batallacomponent',
@@ -28,14 +30,20 @@ export class Batallacomponent implements OnInit, OnDestroy {
   rivales: PokemonJugadorDTO[] = [];
   buscar = '';
   cargando = true;
+  preparando = false;
   errorConexion = false;
 
-  yo: Luchador | null = null;
-  rival: Luchador | null = null;
+  // ⭐ Un EQUIPO es una lista de objetos: Pokemon[]
+  equipoYo: LuchadorArena[] = [];
+  equipoRival: LuchadorArena[] = [];
+  iYo = 0;
+  iRival = 0;
+  rivalDTO: PokemonJugadorDTO | null = null; // dueño del equipo rival (null = salvajes)
+
   registro: string[] = [];
   enCurso = false;
   miTurno = false;
-  ganador: 'izq' | 'der' | null = null;
+  ganador: Lado | null = null;
 
   constructor(
     private pjS: Pokemonjugadorservice,
@@ -46,6 +54,9 @@ export class Batallacomponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private snackBar: MatSnackBar,
   ) {}
+
+  get yo(): LuchadorArena | null { return this.equipoYo.at(this.iYo) ?? null; }
+  get rival(): LuchadorArena | null { return this.equipoRival.at(this.iRival) ?? null; }
 
   ngOnInit(): void {
     this.listar();
@@ -77,62 +88,92 @@ export class Batallacomponent implements OnInit, OnDestroy {
     });
   }
 
-  // Convierte un DTO (datos de la base de datos) en un OBJETO de la clase Pokemon
-  private aLuchador(dto: PokemonJugadorDTO): Luchador {
-    return {
-      objeto: new Pokemon(dto.nombre, dto.tipo, dto.vida, dto.ataque, dto.defensa),
+  // Arma el equipo de un alumno: su líder (DTO → objeto) + sus Pokémon atrapados (PokéAPI → objetos)
+  private cargarEquipo(dto: PokemonJugadorDTO): Observable<LuchadorArena[]> {
+    const lider: LuchadorArena = {
+      objeto: new Pokemon(dto.nombre, dto.tipo, dto.vida, dto.ataque, dto.defensa, Pokemon.PUNTOS_MAXIMOS + BONUS_MAXIMO),
       imagen: this.aS.imagenDe(dto),
-      subtitulo: `de ${dto.alumno}`,
-      dto,
+      subtitulo: `líder de ${dto.alumno}`,
     };
+    const ids = (dto.equipo ?? []).slice(0, 2);
+    if (!ids.length) return of([lider]);
+    return forkJoin(ids.map(id => this.pokeS.porId(id))).pipe(
+      map(lista => [lider, ...lista.map(s => ({ objeto: s.pokemon, imagen: s.imagen, subtitulo: `equipo de ${dto.alumno}` }))]),
+    );
   }
 
   retar(rivalDTO: PokemonJugadorDTO): void {
-    if (!this.miDTO || this.enCurso) return;
-    this.empezar(this.aLuchador(rivalDTO));
+    if (!this.miDTO || this.enCurso || this.preparando) return;
+    this.preparar(this.cargarEquipo(rivalDTO), rivalDTO);
   }
 
   retarSalvaje(): void {
-    if (!this.miDTO || this.enCurso) return;
-    this.pokeS.salvajeAleatorio().subscribe({
-      next: s => this.empezar({ objeto: s.pokemon, imagen: s.imagen, subtitulo: 'Pokémon salvaje', dto: null }),
-      error: () => this.notificar('No se pudo traer un Pokémon salvaje de la PokéAPI.', 'error'),
-    });
+    if (!this.miDTO || this.enCurso || this.preparando) return;
+    const salvajes = forkJoin([1, 2, 3].map(() => this.pokeS.salvajeAleatorio())).pipe(
+      map(lista => lista.map(s => ({ objeto: s.pokemon, imagen: s.imagen, subtitulo: 'Pokémon salvaje' }))),
+    );
+    this.preparar(salvajes, null);
   }
 
-  private empezar(rival: Luchador): void {
-    this.yo = this.aLuchador(this.miDTO!);
-    this.rival = rival;
+  private preparar(equipoRival$: Observable<LuchadorArena[]>, rivalDTO: PokemonJugadorDTO | null): void {
+    this.preparando = true;
+    forkJoin([this.cargarEquipo(this.miDTO!), equipoRival$]).subscribe({
+      next: ([mio, suyo]) => { this.preparando = false; this.empezar(mio, suyo, rivalDTO); },
+      error: () => { this.preparando = false; this.notificar('No se pudo cargar a los Pokémon (PokéAPI).', 'error'); this.cdr.detectChanges(); },
+    });
+    this.cdr.detectChanges();
+  }
+
+  private empezar(mio: LuchadorArena[], suyo: LuchadorArena[], rivalDTO: PokemonJugadorDTO | null): void {
+    this.equipoYo = mio; this.equipoRival = suyo; this.iYo = 0; this.iRival = 0;
+    this.rivalDTO = rivalDTO;
     this.ganador = null;
     this.enCurso = true;
     const empiezoYo = Math.random() < 0.5;
-    this.registro = [`¡${this.yo.objeto.nombre} vs ${rival.objeto.nombre}! Empieza ${empiezoYo ? this.yo.objeto.nombre : rival.objeto.nombre}.`];
+    this.registro = [`¡Equipo de ${mio.length} vs equipo de ${suyo.length}! Empieza ${empiezoYo ? this.yo!.objeto.nombre : this.rival!.objeto.nombre}.`];
     this.miTurno = empiezoYo;
     this.cdr.detectChanges();
+    this.arena?.entrada('izq'); this.arena?.entrada('der');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (!empiezoYo) this.turnoRival();
   }
 
   /** El alumno elige qué hace en su turno. Cada botón llama a un MÉTODO del objeto. */
   jugar(accion: Accion): void {
-    if (!this.miTurno || !this.enCurso || !this.yo || !this.rival) return;
+    if (!this.miTurno || !this.enCurso || !this.yo?.objeto.estaVivo() || !this.rival?.objeto.estaVivo()) return;
     if (accion === 'curarse' && this.yo.objeto.curasRestantes === 0) return;
     this.miTurno = false;
     this.ejecutar('izq', accion);
     if (this.enCurso) this.turnoRival();
   }
 
+  /** Cambiar de Pokémon también gasta el turno, como en los juegos. */
+  cambiar(i: number): void {
+    if (!this.miTurno || !this.enCurso || i === this.iYo || !this.equipoYo.at(i)?.objeto.estaVivo()) return;
+    this.miTurno = false;
+    const antes = this.yo!.objeto.nombre;
+    this.iYo = i;
+    this.registro.unshift(`¡Vuelve, ${antes}! ¡Adelante, ${this.yo!.objeto.nombre}! 🔄`);
+    this.sS.defensa();
+    this.cdr.detectChanges();
+    this.arena?.entrada('izq');
+    this.turnoRival();
+  }
+
   // El rival lo controla la computadora
   private turnoRival(): void {
     setTimeout(() => {
-      if (!this.enCurso || !this.rival) return;
+      if (!this.enCurso || !this.rival?.objeto.estaVivo() || !this.yo?.objeto.estaVivo()) {
+        if (this.enCurso) this.turnoRival(); // espera a que entre el siguiente Pokémon
+        return;
+      }
       this.ejecutar('der', elegirAccion(this.rival.objeto));
-      if (this.enCurso) this.miTurno = true;
+      if (this.enCurso) setTimeout(() => { this.miTurno = this.enCurso; this.cdr.detectChanges(); }, this.yo?.objeto.estaVivo() ? 0 : 1000);
       this.cdr.detectChanges();
     }, 1300);
   }
 
-  private ejecutar(lado: 'izq' | 'der', accion: Accion): void {
+  private ejecutar(lado: Lado, accion: Accion): void {
     const atacante = lado === 'izq' ? this.yo! : this.rival!;
     const defensor = lado === 'izq' ? this.rival! : this.yo!;
     const r = ejecutarAccion(atacante.objeto, defensor.objeto, accion);
@@ -149,29 +190,50 @@ export class Batallacomponent implements OnInit, OnDestroy {
       this.arena?.cura(lado, r.valor); this.sS.curar();
     }
 
-    if (!defensor.objeto.estaVivo()) setTimeout(() => this.terminar(lado), 650);
+    if (!defensor.objeto.estaVivo()) this.debilitado(lado === 'izq' ? 'der' : 'izq');
     this.cdr.detectChanges();
   }
 
-  private terminar(ladoGanador: 'izq' | 'der'): void {
+  // Un Pokémon se debilitó: entra el siguiente de su equipo, o se acaba la batalla
+  private debilitado(ladoCaido: Lado): void {
+    const equipo = ladoCaido === 'izq' ? this.equipoYo : this.equipoRival;
+    const caido = ladoCaido === 'izq' ? this.yo! : this.rival!;
+    this.registro.unshift(`💫 ¡${caido.objeto.nombre} se debilitó!`);
+    const siguiente = equipo.findIndex(l => l.objeto.estaVivo());
+    if (siguiente === -1) {
+      setTimeout(() => this.terminar(ladoCaido === 'izq' ? 'der' : 'izq'), 650);
+      return;
+    }
+    setTimeout(() => {
+      if (ladoCaido === 'izq') this.iYo = siguiente; else this.iRival = siguiente;
+      const nuevo = ladoCaido === 'izq' ? this.yo! : this.rival!;
+      this.registro.unshift(`¡Adelante, ${nuevo.objeto.nombre}!`);
+      this.cdr.detectChanges();
+      this.arena?.entrada(ladoCaido);
+    }, 900);
+  }
+
+  private terminar(ladoGanador: Lado): void {
     this.enCurso = false;
     this.miTurno = false;
     this.ganador = ladoGanador;
     const gane = ladoGanador === 'izq';
-    const ganador = gane ? this.yo! : this.rival!;
-    const perdedor = gane ? this.rival! : this.yo!;
-    this.registro.unshift(`🏆 ¡${ganador.objeto.nombre} gana la batalla!`);
+    this.registro.unshift(gane ? '🏆 ¡Tu equipo gana la batalla!' : `🏆 ¡Gana el equipo ${this.rivalDTO ? 'de ' + this.rivalDTO.alumno : 'salvaje'}!`);
     if (gane) { this.sS.victoria(); lanzarConfeti(); } else this.sS.derrota();
 
-    // Contra un compañero: suma a los dos. Contra un salvaje: solo al alumno.
-    const guardar$ = ganador.dto && perdedor.dto
-      ? this.pjS.registrarBatalla(ganador.dto.id, perdedor.dto.id)
+    // Contra un compañero: suma a los dos. Contra salvajes: solo al alumno.
+    const guardar$ = this.rivalDTO
+      ? this.pjS.registrarBatalla(gane ? this.miDTO!.id : this.rivalDTO.id, gane ? this.rivalDTO.id : this.miDTO!.id)
       : this.pjS.registrarResultado(this.miDTO!.id, gane);
     guardar$.subscribe({
       next: () => this.listar(),
       error: () => this.notificar('No se pudo guardar el resultado.', 'error'),
     });
     this.cdr.detectChanges();
+  }
+
+  revancha(): void {
+    if (this.rivalDTO) this.retar(this.rivalDTO); else this.retarSalvaje();
   }
 
   notificar(texto: string, tipo: 'exito' | 'error'): void {
