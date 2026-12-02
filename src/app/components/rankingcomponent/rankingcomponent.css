@@ -1,0 +1,8 @@
+.tablas { margin-top: 22px; }
+table { width: 100%; }
+.pos { font: 700 22px Fredoka, sans-serif; width: 2.6em; }
+.num { text-align: right; font-weight: 800; }
+.persona { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.persona img { width: 38px; height: 38px; border-radius: 10px; background: #ffffff14; }
+.persona small { display: block; font-weight: 400; color: var(--mut); }
+.vacio { padding: 16px; color: var(--mut); }

@@ -1,0 +1,13 @@
+.portada { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; min-height: calc(100vh - 160px); }
+.registro { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 28px; }
+.avatar { width: 130px; height: 130px; border-radius: 26px; background: #fff3; border: 2px solid var(--sun); }
+mat-form-field { width: 100%; }
+.botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.pasos { display: grid; gap: 14px; }
+.paso { display: flex; gap: 16px; align-items: center; text-decoration: none; color: var(--ink); transition: transform .12s, box-shadow .12s; }
+.paso:hover { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--sun), 0 0 28px rgba(253,224,71,.3); }
+.paso h3 { font-size: 22px; }
+.paso p { margin: 4px 0 0; }
+.num { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--sun), var(--pink)); color: #0a0a12; font: 700 22px Fredoka, sans-serif; }
+@media (max-width: 860px) { .portada { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .registro { grid-template-columns: 1fr; justify-items: center; } }

@@ -1,0 +1,50 @@
+<section class="contenedor">
+  <h1>¿Quién es ese Pokémon?</h1>
+  <p class="subtitulo">Adivina la silueta. Cada acierto vale 10 puntos y la racha suma más. Tienes {{ DURACION }} segundos.</p>
+
+  <div class="tarjeta juego">
+    <div class="marcador">
+      <span class="dato">⏱️ <b [class.urgente]="tiempo <= 10">{{ tiempo }}s</b></span>
+      <span class="dato">⭐ <b>{{ puntos }}</b> pts</span>
+      <span class="dato">🔥 Racha <b>{{ racha }}</b></span>
+    </div>
+
+    @switch (estado) {
+      @case ('cargando') { <p class="centro">Cargando Pokémon desde la PokéAPI…</p> }
+      @case ('error') { <p class="aviso error">No se pudo conectar con la PokéAPI. Revisa tu internet y recarga la página.</p> }
+      @case ('listo') {
+        <div class="centro">
+          <p class="grande">¿Listo? Tienes {{ DURACION }} segundos.</p>
+          <button class="btn" type="button" (click)="empezar()">¡Empezar! ⚡</button>
+        </div>
+      }
+      @case ('fin') {
+        <div class="centro">
+          <p class="grande">¡Se acabó el tiempo!</p>
+          <p class="resultado">{{ puntos }} puntos · {{ aciertos }} aciertos</p>
+          @if (guardado) { <p class="aviso ok">Tu puntaje ya está en el ranking.</p> }
+          <div class="botones">
+            <button class="btn" type="button" (click)="empezar()">Jugar otra vez</button>
+            <a class="btn gris" routerLink="/ranking">Ver ranking 🏆</a>
+            <a class="btn verde" routerLink="/crea-tu-pokemon">Siguiente: crea tu Pokémon →</a>
+          </div>
+        </div>
+      }
+      @case ('jugando') {
+        @if (actual) {
+          <div class="escena">
+            <img class="pokemon" [class.silueta]="!elegido" [src]="actual.imagen" [alt]="elegido ? actual.nombre : 'Silueta de un Pokémon'" />
+            @if (elegido) {
+              <p class="revelado" [class.bien]="elegido.id === actual.id">{{ elegido.id === actual.id ? '¡Correcto!' : '¡Era ' + actual.nombre + '!' }}</p>
+            }
+          </div>
+          <div class="opciones">
+            @for (o of opciones; track o.id) {
+              <button class="opcion" type="button" [class]="'opcion ' + claseOpcion(o)" (click)="responder(o)">{{ o.nombre }}</button>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+</section>

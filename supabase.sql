@@ -1,0 +1,66 @@
+-- =========================================================
+--  PokéClase · Base de datos en Supabase
+--  Pega TODO esto en Supabase → SQL Editor → New query → Run
+-- =========================================================
+
+-- 1) Puntajes del juego "¿Quién es ese Pokémon?"
+create table if not exists public.puntajes (
+  id       bigint generated always as identity primary key,
+  alumno   text not null check (char_length(alumno) between 1 and 20),
+  avatar   text not null default '',
+  puntaje  int  not null check (puntaje between 0 and 2000),
+  creado   timestamptz not null default now()
+);
+
+-- 2) Pokémon creados por los alumnos (uno por alumno)
+create table if not exists public.pokemones (
+  id         bigint generated always as identity primary key,
+  alumno     text not null unique check (char_length(alumno) between 1 and 20),
+  nombre     text not null check (char_length(nombre) between 1 and 14),
+  tipo       text not null check (tipo in ('fuego','agua','planta','eléctrico','roca','normal')),
+  vida       int  not null check (vida >= 1),
+  ataque     int  not null check (ataque >= 1),
+  defensa    int  not null check (defensa >= 1),
+  victorias  int  not null default 0,
+  derrotas   int  not null default 0,
+  creado     timestamptz not null default now(),
+  check (vida + ataque + defensa <= 100)   -- la misma regla del constructor
+);
+
+-- 3) Seguridad (Row Level Security)
+alter table public.puntajes  enable row level security;
+alter table public.pokemones enable row level security;
+
+grant select, insert on public.puntajes to anon;
+grant select on public.pokemones to anon;
+
+create policy "Ver puntajes"    on public.puntajes  for select to anon using (true);
+create policy "Guardar puntaje" on public.puntajes  for insert to anon with check (true);
+create policy "Ver pokemones"   on public.pokemones for select to anon using (true);
+
+-- 4) Funciones (RPC): la app NO puede editar la tabla directamente,
+--    solo guardar su Pokémon y registrar el resultado de una batalla.
+create or replace function public.guardar_pokemon(
+  p_alumno text, p_nombre text, p_tipo text, p_vida int, p_ataque int, p_defensa int)
+returns void language sql security definer set search_path = public as $$
+  insert into pokemones (alumno, nombre, tipo, vida, ataque, defensa)
+  values (p_alumno, p_nombre, p_tipo, p_vida, p_ataque, p_defensa)
+  on conflict (alumno) do update
+    set nombre = excluded.nombre, tipo = excluded.tipo,
+        vida = excluded.vida, ataque = excluded.ataque, defensa = excluded.defensa;
+$$;
+
+create or replace function public.registrar_batalla(p_ganador bigint, p_perdedor bigint)
+returns void language sql security definer set search_path = public as $$
+  update pokemones set victorias = victorias + 1 where id = p_ganador and p_ganador <> p_perdedor;
+  update pokemones set derrotas  = derrotas  + 1 where id = p_perdedor and p_ganador <> p_perdedor;
+$$;
+
+grant execute on function public.guardar_pokemon(text, text, text, int, int, int) to anon;
+grant execute on function public.registrar_batalla(bigint, bigint) to anon;
+
+-- =========================================================
+-- Para dejar todo en cero antes de la clase (correr a mano):
+--   delete from public.puntajes;
+--   delete from public.pokemones;
+-- =========================================================

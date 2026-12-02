@@ -1,0 +1,21 @@
+.juego { max-width: 720px; margin: 24px auto 0; }
+.marcador { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 18px; }
+.dato b { font: 700 24px Fredoka, sans-serif; color: var(--sun); }
+.urgente { color: var(--pink) !important; }
+.centro { text-align: center; padding: 40px 10px; }
+.grande { font: 700 30px Fredoka, sans-serif; margin: 0 0 16px; }
+.resultado { font-size: 22px; color: var(--sun); font-weight: 800; }
+.botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+.escena { position: relative; display: grid; place-items: center; height: 300px; margin: 10px 0; background: radial-gradient(circle, rgba(34,211,238,.18), transparent 65%); }
+.pokemon { height: 270px; width: 270px; object-fit: contain; transition: filter .3s; }
+.silueta { filter: brightness(0) drop-shadow(0 0 12px rgba(34,211,238,.6)); }
+.revelado { position: absolute; bottom: 0; font: 700 28px Fredoka, sans-serif; color: var(--pink); margin: 0; text-shadow: 0 3px 0 #000; }
+.revelado.bien { color: var(--lime); }
+.opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.opcion { font: 800 19px Nunito, sans-serif; min-height: 58px; border-radius: 14px; border: 2px solid var(--line); background: #23233a; color: #fff; cursor: pointer; transition: transform .08s, background .15s; }
+.opcion:hover { border-color: var(--sun); }
+.opcion:active { transform: translateY(2px); }
+.opcion.correcta { background: var(--lime); color: #0a0a12; border-color: var(--lime); }
+.opcion.incorrecta { background: var(--pink); color: #0a0a12; border-color: var(--pink); }
+.opcion.apagada { opacity: .4; }
+@media (max-width: 520px) { .escena { height: 220px; } .pokemon { height: 200px; width: 200px; } }

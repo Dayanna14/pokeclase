@@ -1,0 +1,58 @@
+<section class="contenedor">
+  <h1>Batallas Pokémon ⚔️</h1>
+  <p class="subtitulo">Reta a los Pokémon de tus compañeros. Cada victoria suma en el ranking de campeones. Los Pokémon salvajes sirven para practicar (no suman).</p>
+
+  @if (cargando) {
+    <p class="hint">Cargando entrenadores…</p>
+  } @else if (errorConexion) {
+    <p class="aviso error">No se pudo conectar con la base de datos (Supabase). Revisa la configuración.</p>
+  } @else if (!miDTO) {
+    <div class="tarjeta centro">
+      <p class="grande">Primero necesitas tu propio Pokémon</p>
+      <a class="btn" routerLink="/crea-tu-pokemon">Crear mi Pokémon con código →</a>
+    </div>
+  } @else {
+    @if (yo && rival) {
+      <div class="tarjeta arena">
+        @for (l of [yo, rival]; track $index) {
+          <div class="luchador" [class.golpe]="(turnoGolpeado === 'yo' && l === yo) || (turnoGolpeado === 'rival' && l === rival)" [class.gana]="ganador === l">
+            <img [src]="l.imagen" [alt]="l.objeto.nombre" />
+            <h3>{{ l.objeto.nombre }}</h3>
+            <p class="hint">{{ l.objeto.tipo | tipoemoji }} · de {{ l.dueno }}</p>
+            <div class="vida"><div [style.width.%]="porcentajeVida(l)" [class.baja]="porcentajeVida(l) < 30"></div></div>
+            <p class="hint">❤️ {{ l.objeto.vidaActual }} / {{ l.objeto.vidaMaxima }}</p>
+          </div>
+          @if ($index === 0) { <div class="vs">VS</div> }
+        }
+      </div>
+      <div class="tarjeta registro codigo">
+        @for (linea of registro.slice(0, 7); track $index) { <p [class.ultima]="$index === 0">{{ linea }}</p> }
+      </div>
+    }
+
+    <div class="tarjeta">
+      <div class="cabecera">
+        <h2>Elige a tu rival</h2>
+        <div class="acciones">
+          <button class="btn gris" type="button" (click)="listar()">🔄 Actualizar</button>
+          <button class="btn rosa" type="button" (click)="retarSalvaje()" [disabled]="enCurso">🌿 Pokémon salvaje (práctica)</button>
+        </div>
+      </div>
+      <p class="hint">Tu Pokémon: <b>{{ miDTO.nombre }}</b> ({{ miDTO.tipo | tipoemoji }}) · {{ miDTO.victorias }} victorias · {{ miDTO.derrotas }} derrotas</p>
+      @if (rivales.length) {
+        <div class="rivales">
+          @for (r of rivales; track r.id) {
+            <button class="rival" type="button" (click)="retar(r)" [disabled]="enCurso">
+              <img [src]="aS.dePokemon(r.nombre, r.tipo)" [alt]="r.nombre" />
+              <span class="nombre">{{ r.nombre }}</span>
+              <span class="hint">{{ r.tipo | tipoemoji }} · de {{ r.alumno }}</span>
+              <span class="hint">❤️ {{ r.vida }} ⚔️ {{ r.ataque }} 🛡️ {{ r.defensa }}</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="hint">Todavía nadie más creó su Pokémon. Mientras tanto, practica con un Pokémon salvaje. 🌿</p>
+      }
+    </div>
+  }
+</section>

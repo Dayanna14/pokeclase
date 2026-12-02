@@ -1,0 +1,12 @@
+<section class="contenedor cierre">
+  <h1>Hoy no solo jugaron: construyeron un sistema.</h1>
+  <p class="subtitulo grande">Sin darse cuenta, usaron lo mismo que aprendemos en <b>Ingeniería de Sistemas de Información</b>:</p>
+  <div class="cuadros">
+    @for (a of aprendieron; track a.titulo) {
+      <div class="tarjeta cuadro"><span class="icono">{{ a.icono }}</span><h3>{{ a.titulo }}</h3><p class="hint">{{ a.texto }}</p></div>
+    }
+  </div>
+  <p class="frase">Las apps que usas todos los días (TikTok, Yape, Rappi, tus juegos) son sistemas como este, pero gigantes.<br><b>¿Quieres aprender a crearlos?</b></p>
+  <p class="equipo">¡Gracias! · {{ equipo.join(' · ') }} · UPC</p>
+  <a class="btn" routerLink="/ranking">Ver a los campeones 🏆</a>
+</section>

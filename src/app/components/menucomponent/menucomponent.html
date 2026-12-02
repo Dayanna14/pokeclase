@@ -1,0 +1,8 @@
+<mat-toolbar class="barra">
+  <a routerLink="/inicio" class="logo">⚡ PokéClase</a>
+  <nav class="nav">
+    @for (e of enlaces; track e.ruta) {
+      <a mat-button [routerLink]="e.ruta" routerLinkActive="activo">{{ e.texto }}</a>
+    }
+  </nav>
+</mat-toolbar>

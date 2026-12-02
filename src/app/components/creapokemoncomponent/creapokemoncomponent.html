@@ -1,0 +1,61 @@
+<section class="contenedor">
+  <h1>Crea tu Pokémon con código</h1>
+  <p class="subtitulo">Vas a crear un <b>objeto</b> de la clase <code>Pokemon</code>. Reparte <b>{{ maximo }} puntos</b> entre vida, ataque y defensa. ¡Piensa bien tu estrategia!</p>
+
+  <div class="grid2 zona">
+    <div class="tarjeta">
+      <h2>1. Escribe tu código</h2>
+      <textarea class="editor codigo" [value]="codigo" (input)="cambiar($any($event.target).value)" spellcheck="false" rows="3" aria-label="Código de tu Pokémon"></textarea>
+      <div class="contador" [class.pasado]="puntosUsados > maximo">Puntos usados: <b>{{ puntosUsados }}</b> / {{ maximo }}</div>
+      @if (error) { <p class="aviso error">⚠️ {{ error }}</p> }
+
+      <div class="ayuda">
+        <p><code>new Pokemon("nombre", "tipo", vida, ataque, defensa)</code></p>
+        <p class="hint">Tipos: @for (t of tipos; track t) { <span class="chip">{{ t | tipoemoji }}</span> }</p>
+        <p class="hint">🔥 fuego le gana a 🌿 planta · 💧 agua le gana a 🔥 fuego y 🪨 roca · 🌿 planta le gana a 💧 agua y 🪨 roca · ⚡ eléctrico le gana a 💧 agua · 🪨 roca le gana a 🔥 fuego y ⚡ eléctrico</p>
+      </div>
+    </div>
+
+    <div class="tarjeta vista">
+      <h2>2. Tu objeto</h2>
+      @if (pokemon) {
+        <div class="carta">
+          <img [src]="aS.dePokemon(pokemon.nombre, pokemon.tipo)" alt="Tu Pokémon" />
+          <div>
+            <h3>{{ pokemon.nombre }}</h3>
+            <p class="tipo">{{ pokemon.tipo | tipoemoji }}</p>
+          </div>
+        </div>
+        @for (s of [{ n: '❤️ Vida', v: pokemon.vida }, { n: '⚔️ Ataque', v: pokemon.ataque }, { n: '🛡️ Defensa', v: pokemon.defensa }]; track s.n) {
+          <div class="stat"><span>{{ s.n }}</span><div class="barra"><div [style.width.%]="s.v"></div></div><b>{{ s.v }}</b></div>
+        }
+        <div class="botones">
+          <button class="btn verde" type="button" (click)="guardar()" [disabled]="guardando">{{ guardado ? '✅ Guardado' : 'Guardar mi Pokémon' }}</button>
+          @if (guardado) { <a class="btn" routerLink="/batalla">¡A pelear! ⚔️</a> }
+        </div>
+      } @else {
+        <p class="hint vacio">Cuando tu código esté bien, aquí aparece tu Pokémon. 👀</p>
+      }
+    </div>
+  </div>
+
+  <details class="tarjeta clase">
+    <summary>👀 ¿Cómo está hecha la clase Pokemon? (Programación Orientada a Objetos)</summary>
+    <pre class="codigo">class Pokemon {{ '{' }}
+  // ATRIBUTOS: los datos de cada objeto
+  nombre: string;  tipo: string;
+  vida: number;    ataque: number;    defensa: number;
+
+  // CONSTRUCTOR: se ejecuta al hacer "new" y valida los datos
+  constructor(nombre, tipo, vida, ataque, defensa) {{ '{' }}
+    if (vida + ataque + defensa &gt; 100) throw new Error("¡Te pasaste de 100 puntos!");
+  {{ '}' }}
+
+  // MÉTODOS: lo que el objeto puede hacer
+  atacar(rival: Pokemon): number {{ '{' }} ... {{ '}' }}
+  recibirDanio(danio: number): void {{ '{' }} ... {{ '}' }}
+  estaVivo(): boolean {{ '{' }} return this.vidaActual &gt; 0; {{ '}' }}
+{{ '}' }}</pre>
+    <p class="hint">La clase es el <b>molde</b>. Cada Pokémon de la clase es un <b>objeto</b> distinto creado con ese molde. El código completo está en <code>src/app/models/Pokemon.ts</code>.</p>
+  </details>
+</section>

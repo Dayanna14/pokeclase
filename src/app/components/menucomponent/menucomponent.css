@@ -1,0 +1,5 @@
+.barra { position: sticky; top: 0; z-index: 10; background: rgba(10, 10, 18, .88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); height: auto; min-height: 64px; flex-wrap: wrap; gap: 8px; padding: 8px max(4vw, 14px); }
+.logo { font: 700 22px Fredoka, sans-serif; color: var(--sun); text-decoration: none; margin-right: auto; }
+.nav { display: flex; flex-wrap: wrap; gap: 2px; }
+.nav a { color: var(--mut); font-weight: 800; }
+.nav a.activo { color: var(--sun); }

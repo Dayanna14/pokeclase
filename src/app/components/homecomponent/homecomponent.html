@@ -1,0 +1,36 @@
+<section class="contenedor portada">
+  <div class="texto">
+    <h1>¡Bienvenido a PokéClase!</h1>
+    <p class="subtitulo">Adivina Pokémon, programa el tuyo con código y pelea contra tus compañeros. El que quede primero en el ranking es el campeón de la clase. 🏆</p>
+
+    <form class="tarjeta registro" [formGroup]="form" (ngSubmit)="entrar()">
+      <img class="avatar" [src]="vistaPrevia" alt="Tu avatar" />
+      <div class="campos">
+        <h2>¿Cómo te llamas?</h2>
+        <mat-form-field appearance="outline">
+          <mat-icon matPrefix>person</mat-icon>
+          <mat-label>Tu nombre o apodo</mat-label>
+          <input matInput formControlName="nombre" maxlength="20" autocomplete="off" />
+          @if (form.get('nombre')?.hasError('required')) {
+            <mat-error>Escribe tu nombre para jugar</mat-error>
+          } @else if (form.get('nombre')?.hasError('minlength')) {
+            <mat-error>Mínimo 2 letras</mat-error>
+          }
+        </mat-form-field>
+        <p class="hint">Tu avatar se genera solo con tu nombre (API de DiceBear).</p>
+        <div class="botones">
+          <button class="btn" type="submit">¡A jugar! ⚡</button>
+          @if (nombreActual) {
+            <button class="btn gris" type="button" (click)="cambiarJugador()">No soy {{ nombreActual }}</button>
+          }
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="pasos">
+    <a class="tarjeta paso" routerLink="/quien-es"><span class="num">1</span><div><h3>¿Quién es ese Pokémon?</h3><p class="hint">Adivina la silueta. 60 segundos, rachas y ranking.</p></div></a>
+    <a class="tarjeta paso" routerLink="/crea-tu-pokemon"><span class="num">2</span><div><h3>Crea tu Pokémon</h3><p class="hint">Escríbelo con código: <code>new Pokemon(...)</code></p></div></a>
+    <a class="tarjeta paso" routerLink="/batalla"><span class="num">3</span><div><h3>Batallas</h3><p class="hint">Reta a los Pokémon de tus compañeros.</p></div></a>
+  </div>
+</section>
