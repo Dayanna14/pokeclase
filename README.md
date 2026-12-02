@@ -12,7 +12,7 @@ Está hecho en **Angular 21 + Angular Material**, con **Supabase** para la base 
 | Inicio | `/inicio` | Escriben su nombre y se les genera un avatar (DiceBear) |
 | ¿Quién es ese Pokémon? | `/quien-es` | Adivinan siluetas en 60 s. Su puntaje entra al ranking |
 | Crea tu Pokémon | `/crea-tu-pokemon` | Escriben `new Pokemon("Chispita", "fuego", 40, 35, 25)` repartiendo 100 puntos |
-| Batallas | `/batalla` | Retan a los Pokémon de sus compañeros. Cada victoria suma al ranking |
+| Batallas | `/batalla` | Pelean por turnos contra compañeros o salvajes: eligen Atacar, Ataque especial, Defenderse o Curarse. Cada victoria suma al ranking |
 | Ranking | `/ranking` | Los 2 rankings en vivo (se actualizan cada 5 s). Para el proyector |
 | Cierre | `/cierre` | Pantalla final sobre la carrera |
 
@@ -104,7 +104,8 @@ src/app/
 - **Objeto:** cada Pokémon es uno: `new Pokemon("Chispita", "fuego", 40, 35, 25)`.
 - **Atributos:** `nombre`, `tipo`, `vida`, `ataque`, `defensa` y `vidaActual`.
 - **Constructor:** valida que no se pasen de 100 puntos. Si se pasan, lanza un error y el alumno lo ve en pantalla.
-- **Métodos:** `atacar(rival)` calcula el daño con ataque, defensa, ventaja de tipo y un poco de suerte; `recibirDanio()` y `estaVivo()`.
+- **Métodos:** `atacar(rival)` calcula el daño con ataque, defensa, ventaja de tipo y un poco de suerte; `ataqueEspecial(rival)` pega ×1.8 pero falla la mitad de las veces; `defender()` hace que el próximo golpe sea la mitad; `curarse()` recupera 30% (2 veces por batalla); `recibirDanio()` y `estaVivo()`.
+- **Batalla por turnos:** en su turno el alumno elige la acción (cada botón llama a un método del objeto). El rival lo controla la computadora.
 - **Daño** = ataque × ventaja de tipo × suerte (0.85 a 1.15) × 30 / (30 + defensa del rival). La vida en batalla es vida × 3.
 - **Ventajas:** fuego > planta · agua > fuego y roca · planta > agua y roca · eléctrico > agua · roca > fuego y eléctrico (×1.5; al revés ×0.75).
 - Los Pokémon de los compañeros vienen de Supabase como DTO y se convierten en objetos con `new Pokemon(...)`. Los salvajes vienen de la PokéAPI y también se convierten en objetos de la misma clase.
@@ -125,7 +126,7 @@ src/app/
 - Dejen `/ranking` abierto en el proyector todo el tiempo.
 - Si alguien no tiene rival todavía, que practique con el **Pokémon salvaje**.
 - Si un alumno escribe mal el código, el error le explica qué corregir. Es parte del aprendizaje.
-- Las batallas contra Pokémon salvajes no suman al ranking. Solo cuentan las batallas entre compañeros.
+- Todas las victorias suman al ranking, contra compañeros y contra salvajes.
 
 ---
 

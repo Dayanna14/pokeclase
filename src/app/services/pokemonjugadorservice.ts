@@ -38,7 +38,12 @@ export class Pokemonjugadorservice {
     }, { headers: this.headers });
   }
 
-  // Suma una victoria al ganador y una derrota al perdedor
+  // Batalla contra un Pokémon salvaje: suma una victoria o una derrota solo al alumno
+  registrarResultado(id: number, gano: boolean): Observable<void> {
+    return this.http.post<void>(`${this.apiURL}/rpc/registrar_resultado`, { p_id: id, p_gano: gano }, { headers: this.headers });
+  }
+
+  // Batalla entre compañeros: suma una victoria al ganador y una derrota al perdedor
   registrarBatalla(idGanador: number, idPerdedor: number): Observable<void> {
     return this.http.post<void>(`${this.apiURL}/rpc/registrar_batalla`, { p_ganador: idGanador, p_perdedor: idPerdedor }, { headers: this.headers });
   }

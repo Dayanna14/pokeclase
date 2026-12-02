@@ -1,6 +1,6 @@
 <section class="contenedor">
   <h1>Batallas Pokémon ⚔️</h1>
-  <p class="subtitulo">Reta a los Pokémon de tus compañeros. Cada victoria suma en el ranking de campeones. Los Pokémon salvajes sirven para practicar (no suman).</p>
+  <p class="subtitulo">Reta a tus compañeros o a un Pokémon salvaje. En cada turno tú eliges qué hacer. ¡Cada victoria suma en el ranking!</p>
 
   @if (cargando) {
     <p class="hint">Cargando entrenadores…</p>
@@ -25,6 +25,25 @@
           @if ($index === 0) { <div class="vs">VS</div> }
         }
       </div>
+      @if (enCurso) {
+        <div class="tarjeta acciones-turno">
+          @if (miTurno) {
+            <p class="turno">🎮 ¡Tu turno! ¿Qué hace {{ yo.objeto.nombre }}?</p>
+            <div class="botones-turno">
+              <button class="btn" type="button" (click)="jugar('atacar')">⚔️ Atacar<small>atacar()</small></button>
+              <button class="btn rosa" type="button" (click)="jugar('especial')">💥 Ataque especial<small>pega x1.8 · 50% de fallar</small></button>
+              <button class="btn verde" type="button" (click)="jugar('defender')">🛡️ Defenderse<small>el próximo golpe: la mitad</small></button>
+              <button class="btn gris" type="button" (click)="jugar('curarse')" [disabled]="yo.objeto.curasRestantes === 0">❤️ Curarse<small>quedan {{ yo.objeto.curasRestantes }}</small></button>
+            </div>
+          } @else {
+            <p class="turno espera">⏳ {{ rival.objeto.nombre }} está pensando…</p>
+          }
+        </div>
+      } @else if (ganador) {
+        <div class="tarjeta acciones-turno">
+          <p class="turno">{{ ganador === yo ? '🏆 ¡Ganaste! Ya sumaste en el ranking.' : '😵 Perdiste. Prueba otra estrategia o cambia tu Pokémon.' }}</p>
+        </div>
+      }
       <div class="tarjeta registro codigo">
         @for (linea of registro.slice(0, 7); track $index) { <p [class.ultima]="$index === 0">{{ linea }}</p> }
       </div>
@@ -35,7 +54,7 @@
         <h2>Elige a tu rival</h2>
         <div class="acciones">
           <button class="btn gris" type="button" (click)="listar()">🔄 Actualizar</button>
-          <button class="btn rosa" type="button" (click)="retarSalvaje()" [disabled]="enCurso">🌿 Pokémon salvaje (práctica)</button>
+          <button class="btn rosa" type="button" (click)="retarSalvaje()" [disabled]="enCurso">🌿 Pelear con un Pokémon salvaje</button>
         </div>
       </div>
       <p class="hint">Tu Pokémon: <b>{{ miDTO.nombre }}</b> ({{ miDTO.tipo | tipoemoji }}) · {{ miDTO.victorias }} victorias · {{ miDTO.derrotas }} derrotas</p>

@@ -6,14 +6,16 @@
  *
  * - ATRIBUTOS: los datos del objeto (nombre, tipo, vida, ataque, defensa).
  * - CONSTRUCTOR: se ejecuta al hacer "new" y valida que los datos sean correctos.
- * - MÉTODOS: lo que el objeto puede hacer (atacar, recibirDanio, estaVivo).
+ * - MÉTODOS: lo que el objeto puede hacer (atacar, ataqueEspecial, defender, curarse, recibirDanio, estaVivo).
  */
 export class Pokemon {
   static readonly PUNTOS_MAXIMOS = 100;
   static readonly TIPOS = ['fuego', 'agua', 'planta', 'eléctrico', 'roca', 'normal'];
 
-  // Atributo que cambia durante la batalla
+  // Atributos que cambian durante la batalla
   vidaActual: number;
+  defendiendo = false;
+  curasRestantes = 2;
 
   constructor(
     public nombre: string,
@@ -45,13 +47,39 @@ export class Pokemon {
     const ventaja = Pokemon.ventaja(this.tipo, rival.tipo);
     const suerte = 0.85 + Math.random() * 0.3;
     const danio = Math.max(2, Math.round(this.ataque * ventaja * suerte * (30 / (30 + rival.defensa))));
-    rival.recibirDanio(danio);
-    return danio;
+    return rival.recibirDanio(danio);
   }
 
-  /** MÉTODO: le baja la vida, sin pasar de 0. */
-  recibirDanio(danio: number): void {
+  /** MÉTODO: ataque especial. Pega casi el doble, pero falla la mitad de las veces. */
+  ataqueEspecial(rival: Pokemon): number {
+    if (Math.random() < 0.5) return 0; // ¡falló!
+    const ventaja = Pokemon.ventaja(this.tipo, rival.tipo);
+    const danio = Math.max(4, Math.round(this.ataque * 1.8 * ventaja * (30 / (30 + rival.defensa))));
+    return rival.recibirDanio(danio);
+  }
+
+  /** MÉTODO: se protege. El próximo golpe que reciba le hace la mitad. */
+  defender(): void {
+    this.defendiendo = true;
+  }
+
+  /** MÉTODO: recupera el 30% de su vida máxima (solo 2 veces por batalla). Devuelve cuánto se curó. */
+  curarse(): number {
+    if (this.curasRestantes <= 0) return 0;
+    this.curasRestantes--;
+    const antes = this.vidaActual;
+    this.vidaActual = Math.min(this.vidaMaxima, this.vidaActual + Math.round(this.vidaMaxima * 0.3));
+    return this.vidaActual - antes;
+  }
+
+  /** MÉTODO: le baja la vida, sin pasar de 0. Si se estaba defendiendo, recibe la mitad. */
+  recibirDanio(danio: number): number {
+    if (this.defendiendo) {
+      danio = Math.ceil(danio / 2);
+      this.defendiendo = false;
+    }
     this.vidaActual = Math.max(0, this.vidaActual - danio);
+    return danio;
   }
 
   /** MÉTODO: ¿todavía puede pelear? */

@@ -53,7 +53,10 @@
 
   // MÉTODOS: lo que el objeto puede hacer
   atacar(rival: Pokemon): number {{ '{' }} ... {{ '}' }}
-  recibirDanio(danio: number): void {{ '{' }} ... {{ '}' }}
+  ataqueEspecial(rival: Pokemon): number {{ '{' }} ... {{ '}' }}   // x1.8, puede fallar
+  defender(): void {{ '{' }} ... {{ '}' }}                         // el próximo golpe: la mitad
+  curarse(): number {{ '{' }} ... {{ '}' }}                        // +30% de vida, 2 veces
+  recibirDanio(danio: number): number {{ '{' }} ... {{ '}' }}
   estaVivo(): boolean {{ '{' }} return this.vidaActual &gt; 0; {{ '}' }}
 {{ '}' }}</pre>
     <p class="hint">La clase es el <b>molde</b>. Cada Pokémon de la clase es un <b>objeto</b> distinto creado con ese molde. El código completo está en <code>src/app/models/Pokemon.ts</code>.</p>

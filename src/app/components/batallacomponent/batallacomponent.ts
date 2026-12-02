@@ -9,6 +9,8 @@ import { Jugadorservice } from '../../services/jugadorservice';
 import { Avatarservice } from '../../services/avatarservice';
 import { TipoemojiPipe } from '../../pipes/tipoemoji-pipe';
 
+type Accion = 'atacar' | 'especial' | 'defender' | 'curarse';
+
 interface Luchador { objeto: Pokemon; imagen: string; dueno: string; dto: PokemonJugadorDTO | null; }
 
 @Component({
@@ -29,8 +31,7 @@ export class Batallacomponent implements OnInit, OnDestroy {
   enCurso = false;
   ganador: Luchador | null = null;
   turnoGolpeado: 'yo' | 'rival' | null = null;
-
-  private reloj?: ReturnType<typeof setInterval>;
+  miTurno = false;
 
   constructor(
     private pjS: Pokemonjugadorservice,
@@ -46,7 +47,7 @@ export class Batallacomponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    clearInterval(this.reloj);
+    this.enCurso = false;
   }
 
   listar(): void {
@@ -94,41 +95,88 @@ export class Batallacomponent implements OnInit, OnDestroy {
     this.rival = rival;
     this.ganador = null;
     this.enCurso = true;
-    let turnoDeYo = Math.random() < 0.5;
-    this.registro = [`¡${this.yo.objeto.nombre} vs ${rival.objeto.nombre}! Empieza ${turnoDeYo ? this.yo.objeto.nombre : rival.objeto.nombre}.`];
+    this.turnoGolpeado = null;
+    const empiezoYo = Math.random() < 0.5;
+    this.registro = [`¡${this.yo.objeto.nombre} vs ${rival.objeto.nombre}! Empieza ${empiezoYo ? this.yo.objeto.nombre : rival.objeto.nombre}.`];
+    this.miTurno = empiezoYo;
+    if (!empiezoYo) this.turnoRival();
     this.cdr.detectChanges();
+  }
 
-    clearInterval(this.reloj);
-    this.reloj = setInterval(() => {
-      const atacante = turnoDeYo ? this.yo! : this.rival!;
-      const defensor = turnoDeYo ? this.rival! : this.yo!;
+  /** El alumno elige qué hace en su turno. Cada botón llama a un MÉTODO del objeto. */
+  jugar(accion: Accion): void {
+    if (!this.miTurno || !this.enCurso || !this.yo || !this.rival) return;
+    if (accion === 'curarse' && this.yo.objeto.curasRestantes === 0) return;
+    this.miTurno = false;
+    this.ejecutar(this.yo, this.rival, accion);
+    if (this.enCurso) this.turnoRival();
+  }
 
-      // ⭐ Aquí se usa el MÉTODO atacar() de la clase Pokemon
-      const danio = atacante.objeto.atacar(defensor.objeto);
-      const ventaja = Pokemon.ventaja(atacante.objeto.tipo, defensor.objeto.tipo);
-      const extra = ventaja > 1 ? ' ¡Súper efectivo!' : ventaja < 1 ? ' Poco efectivo…' : '';
-      this.registro.unshift(`${atacante.objeto.nombre}.atacar(${defensor.objeto.nombre}) → ${danio} de daño.${extra}`);
-      this.turnoGolpeado = turnoDeYo ? 'rival' : 'yo';
-
-      if (!defensor.objeto.estaVivo()) this.terminar(atacante, defensor);
-      turnoDeYo = !turnoDeYo;
+  // El rival lo controla la computadora con reglas simples
+  private turnoRival(): void {
+    setTimeout(() => {
+      if (!this.enCurso || !this.yo || !this.rival) return;
+      const r = this.rival.objeto;
+      let accion: Accion = 'atacar';
+      const azar = Math.random();
+      if (r.vidaActual < r.vidaMaxima * 0.35 && r.curasRestantes > 0 && azar < 0.6) accion = 'curarse';
+      else if (azar < 0.25) accion = 'especial';
+      else if (azar < 0.4) accion = 'defender';
+      this.ejecutar(this.rival, this.yo, accion);
+      if (this.enCurso) this.miTurno = true;
       this.cdr.detectChanges();
-    }, 1100);
+    }, 1000);
+  }
+
+  private ejecutar(atacante: Luchador, defensor: Luchador, accion: Accion): void {
+    const a = atacante.objeto, d = defensor.objeto;
+    let linea = '';
+    this.turnoGolpeado = null;
+    if (accion === 'atacar') {
+      const danio = a.atacar(d);
+      linea = `${a.nombre}.atacar(${d.nombre}) → ${danio} de daño.${this.textoVentaja(a, d)}`;
+      this.turnoGolpeado = defensor === this.yo ? 'yo' : 'rival';
+    } else if (accion === 'especial') {
+      const danio = a.ataqueEspecial(d);
+      linea = danio > 0
+        ? `${a.nombre}.ataqueEspecial(${d.nombre}) → ¡${danio} de daño! 💥${this.textoVentaja(a, d)}`
+        : `${a.nombre}.ataqueEspecial(${d.nombre}) → ¡Falló! 😅`;
+      if (danio > 0) this.turnoGolpeado = defensor === this.yo ? 'yo' : 'rival';
+    } else if (accion === 'defender') {
+      a.defender();
+      linea = `${a.nombre}.defender() → el próximo golpe le hará la mitad. 🛡️`;
+    } else {
+      const cura = a.curarse();
+      linea = `${a.nombre}.curarse() → recupera ${cura} de vida. ❤️ (le quedan ${a.curasRestantes})`;
+    }
+    this.registro.unshift(linea);
+    if (!d.estaVivo()) this.terminar(atacante, defensor);
+    this.cdr.detectChanges();
+  }
+
+  private textoVentaja(a: Pokemon, d: Pokemon): string {
+    const v = Pokemon.ventaja(a.tipo, d.tipo);
+    return v > 1 ? ' ¡Súper efectivo!' : v < 1 ? ' Poco efectivo…' : '';
   }
 
   private terminar(ganador: Luchador, perdedor: Luchador): void {
-    clearInterval(this.reloj);
     this.enCurso = false;
+    this.miTurno = false;
     this.ganador = ganador;
     this.registro.unshift(`🏆 ¡${ganador.objeto.nombre} gana la batalla!`);
+    const gane = ganador === this.yo;
 
-    // Solo las batallas contra compañeros cuentan para el ranking
-    if (ganador.dto && perdedor.dto) {
-      this.pjS.registrarBatalla(ganador.dto.id, perdedor.dto.id).subscribe({
-        next: () => this.listar(),
-        error: () => this.notificar('No se pudo guardar el resultado.', 'error'),
-      });
-    }
+    // Contra un compañero: suma a los dos. Contra un salvaje: solo al alumno.
+    const guardar$ = ganador.dto && perdedor.dto
+      ? this.pjS.registrarBatalla(ganador.dto.id, perdedor.dto.id)
+      : this.pjS.registrarResultado(this.miDTO!.id, gane);
+    guardar$.subscribe({
+      next: () => {
+        this.notificar(gane ? '¡Ganaste! +1 victoria en el ranking 🏆' : 'Perdiste esta vez. ¡Cambia tu estrategia y vuelve a intentarlo!', gane ? 'exito' : 'error');
+        this.listar();
+      },
+      error: () => this.notificar('No se pudo guardar el resultado.', 'error'),
+    });
   }
 
   porcentajeVida(l: Luchador): number {
