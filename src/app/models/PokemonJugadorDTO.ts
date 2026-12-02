@@ -4,6 +4,7 @@ export class PokemonJugadorDTO {
   alumno: string = '';
   nombre: string = '';
   tipo: string = '';
+  especie: string = ''; // pikachu, charmander… (vacío en Pokémon antiguos)
   vida: number = 0;
   ataque: number = 0;
   defensa: number = 0;

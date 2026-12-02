@@ -34,7 +34,7 @@ export class Pokemonjugadorservice {
   // Crea o reemplaza el Pokémon del alumno
   guardar(p: PokemonJugadorDTO): Observable<void> {
     return this.http.post<void>(`${this.apiURL}/rpc/guardar_pokemon`, {
-      p_alumno: p.alumno, p_nombre: p.nombre, p_tipo: p.tipo, p_vida: p.vida, p_ataque: p.ataque, p_defensa: p.defensa, p_imagen: p.imagen, p_equipo: p.equipo,
+      p_alumno: p.alumno, p_nombre: p.nombre, p_tipo: p.tipo, p_vida: p.vida, p_ataque: p.ataque, p_defensa: p.defensa, p_imagen: p.imagen, p_equipo: p.equipo, p_especie: p.especie,
     }, { headers: this.headers });
   }
 

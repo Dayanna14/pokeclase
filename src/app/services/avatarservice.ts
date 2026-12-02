@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { buscarEspecie, especieDe, imagenEspecie } from '../models/Pokedex';
 
 /**
  * API de DiceBear: genera una imagen única a partir de un texto (la "semilla").
@@ -16,8 +17,8 @@ export class Avatarservice {
   }
 
   // Imagen del Pokémon del alumno: la que eligió, o un robot generado con su nombre
-  imagenDe(p: { nombre: string; tipo: string; imagen?: string }): string {
-    return p.imagen || this.dePokemon(p.nombre, p.tipo);
+  imagenDe(p: { nombre: string; tipo: string; especie?: string }): string {
+    return imagenEspecie(buscarEspecie(especieDe(p))?.id ?? 133);
   }
 
   // Galería de robots para elegir (cada semilla da un robot distinto)

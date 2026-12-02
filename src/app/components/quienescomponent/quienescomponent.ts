@@ -12,6 +12,7 @@ import { Capturaservice } from '../../services/capturaservice';
 import { CapturaDTO } from '../../models/CapturaDTO';
 import { bonusPorPuntaje } from '../../core/utils/bonus';
 import { lanzarConfeti } from '../../core/utils/confeti';
+import { mensajeErrorSupabase } from '../../core/utils/error-supabase';
 
 @Component({
   selector: 'app-quienescomponent',
@@ -142,8 +143,8 @@ export class Quienescomponent implements OnInit, OnDestroy {
         this.notificar('¡Tu puntaje se guardó en el ranking! 🏆', 'exito');
         this.cdr.detectChanges();
       },
-      error: () => {
-        this.notificar('No se pudo guardar el puntaje. Revisa la conexión con Supabase.', 'error');
+      error: err => {
+        this.notificar(mensajeErrorSupabase(err, 'guardar tu puntaje'), 'error');
         this.cdr.detectChanges();
       },
     });

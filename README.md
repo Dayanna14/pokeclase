@@ -114,6 +114,18 @@ src/app/
 
 ---
 
+## 4.9 Programa tu batalla (lo que escriben los alumnos)
+```ts
+const miPokemon = new Pokemon("Chispita", "pikachu", 40, 35, 25);  // apodo, especie, vida, ataque, defensa
+const rival = new Pokemon("Rocky", "onix", 30, 30, 40);
+miPokemon.atacar(rival);
+rival.defender();
+miPokemon.ataqueEspecial(rival);
+```
+- La **especie** es un Pokémon real (de los 151). El tipo y la imagen salen solos de la Pokédex (`models/Pokedex.ts`).
+- `miPokemon` solo puede ser un inicial (pikachu, charmander, squirtle, bulbasaur) o uno atrapado. El rival puede ser cualquiera.
+- ▶ Ejecutar corre el programa línea por línea en la arena (`core/utils/interprete.ts`). Los errores dicen la línea y sugieren la corrección.
+
 ## 5.0 Cómo se unen los juegos
 - **Adivinar = atrapar:** cada Pokémon que adivinas en «¿Quién es?» queda en tu Pokédex (tabla `capturas`).
 - **Puntos extra:** tu mejor puntaje da +1 punto cada 10 (tope +30). Por ejemplo, 150 pts = 115 puntos para repartir. La clase `Pokemon` recibe `puntosMaximos` en el constructor.

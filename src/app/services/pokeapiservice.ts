@@ -47,7 +47,7 @@ export class Pokeapiservice {
         const ataque = Math.max(1, Math.floor((atk / total) * 100));
         const defensa = Math.max(1, Math.min(100 - vida - ataque, Math.floor((def / total) * 100)));
         const nombre = (p.name.charAt(0).toUpperCase() + p.name.slice(1)).slice(0, 14);
-        return { pokemon: new Pokemon(nombre, this.traducirTipo(p.types[0].type.name), vida, ataque, defensa), imagen: `${this.imagenesURL}/${id}.png` };
+        return { pokemon: new Pokemon(nombre, p.name, vida, ataque, defensa), imagen: `${this.imagenesURL}/${id}.png` };
       }),
     );
   }
@@ -61,8 +61,4 @@ export class Pokeapiservice {
     return `${this.imagenesURL}/${id}.png`;
   }
 
-  private traducirTipo(tipo: string): string {
-    const tipos: Record<string, string> = { fire: 'fuego', water: 'agua', ice: 'agua', grass: 'planta', bug: 'planta', electric: 'eléctrico', rock: 'roca', ground: 'roca' };
-    return tipos[tipo] ?? 'normal';
-  }
 }

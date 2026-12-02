@@ -1,16 +1,28 @@
+import { buscarEspecie, especieParecida, imagenEspecie, nombreBonito } from './Pokedex';
+
 /**
  * ⭐ LA CLASE POKEMON (Programación Orientada a Objetos)
  *
  * Una CLASE es un molde. Con ella creamos OBJETOS:
- *    const miPokemon = new Pokemon("Chispita", "fuego", 40, 35, 25);
+ *    const miPokemon = new Pokemon("Chispita", "pikachu", 40, 35, 25);
+ *                                  apodo     especie   vida ataque defensa
  *
- * - ATRIBUTOS: los datos del objeto (nombre, tipo, vida, ataque, defensa).
- * - CONSTRUCTOR: se ejecuta al hacer "new" y valida que los datos sean correctos.
+ * - ATRIBUTOS: los datos del objeto (nombre, especie, tipo, imagen, vida, ataque, defensa).
+ * - CONSTRUCTOR: se ejecuta al hacer "new", busca la especie en la Pokédex y valida que los datos sean correctos.
  * - MÉTODOS: lo que el objeto puede hacer (atacar, ataqueEspecial, defender, curarse, recibirDanio, estaVivo).
  */
 export class Pokemon {
   static readonly PUNTOS_MAXIMOS = 100;
   static readonly TIPOS = ['fuego', 'agua', 'planta', 'eléctrico', 'roca', 'normal'];
+
+  get nombreEspecie(): string {
+    return nombreBonito(this.especie);
+  }
+
+  // Atributos que salen de la Pokédex (datos de la PokéAPI)
+  tipo: string;
+  imagen: string;
+  numero: number;
 
   // Atributos que cambian durante la batalla
   vidaActual: number;
@@ -19,7 +31,7 @@ export class Pokemon {
 
   constructor(
     public nombre: string,
-    public tipo: string,
+    public especie: string,
     public vida: number,
     public ataque: number,
     public defensa: number,
@@ -27,7 +39,15 @@ export class Pokemon {
   ) {
     // El constructor valida los datos: así nadie hace trampa 😉
     if (!nombre || nombre.length > 14) throw new Error('El nombre debe tener entre 1 y 14 letras.');
-    if (!Pokemon.TIPOS.includes(tipo)) throw new Error(`El tipo debe ser uno de estos: ${Pokemon.TIPOS.join(', ')}.`);
+    const entrada = buscarEspecie(especie);
+    if (!entrada) {
+      const parecida = especieParecida(especie);
+      throw new Error(`No existe el Pokémon «${especie}».` + (parecida ? ` ¿Quisiste escribir «${parecida.especie}»?` : ' Usa uno de los 151 de la primera generación.'));
+    }
+    this.especie = entrada.especie;
+    this.tipo = entrada.tipo;
+    this.numero = entrada.id;
+    this.imagen = imagenEspecie(entrada.id);
     for (const [atributo, valor] of [['vida', vida], ['ataque', ataque], ['defensa', defensa]] as const) {
       if (!Number.isInteger(valor) || valor < 1) throw new Error(`${atributo} debe ser un número entero mayor que 0.`);
     }

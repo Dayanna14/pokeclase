@@ -8,6 +8,7 @@ import { Sonidoservice } from '../../services/sonidoservice';
 import { Arenacomponent, LuchadorArena } from '../arenacomponent/arenacomponent';
 import { ejecutarAccion, elegirAccion } from '../../core/utils/ia-batalla';
 import { lanzarConfeti } from '../../core/utils/confeti';
+import { especieDe } from '../../models/Pokedex';
 
 interface Combate { a: PokemonJugadorDTO; b: PokemonJugadorDTO | null; ganador: PokemonJugadorDTO | null; }
 
@@ -90,8 +91,8 @@ export class Torneocomponent implements OnInit, OnDestroy {
 
   // Una pelea automática entre dos Pokémon (los dos los controla la computadora)
   private async pelear(a: PokemonJugadorDTO, b: PokemonJugadorDTO): Promise<PokemonJugadorDTO> {
-    const pa = new Pokemon(a.nombre, a.tipo, a.vida, a.ataque, a.defensa, 130);
-    const pb = new Pokemon(b.nombre, b.tipo, b.vida, b.ataque, b.defensa, 130);
+    const pa = new Pokemon(a.nombre, especieDe(a), a.vida, a.ataque, a.defensa, 130);
+    const pb = new Pokemon(b.nombre, especieDe(b), b.vida, b.ataque, b.defensa, 130);
     this.izq = { objeto: pa, imagen: this.aS.imagenDe(a), subtitulo: `de ${a.alumno}` };
     this.der = { objeto: pb, imagen: this.aS.imagenDe(b), subtitulo: `de ${b.alumno}` };
     this.ganadorLado = null;

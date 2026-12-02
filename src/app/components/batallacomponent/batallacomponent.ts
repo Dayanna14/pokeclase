@@ -13,7 +13,9 @@ import { TipoemojiPipe } from '../../pipes/tipoemoji-pipe';
 import { Arenacomponent, LuchadorArena } from '../arenacomponent/arenacomponent';
 import { Accion, ejecutarAccion, elegirAccion } from '../../core/utils/ia-batalla';
 import { lanzarConfeti } from '../../core/utils/confeti';
+import { mensajeErrorSupabase } from '../../core/utils/error-supabase';
 import { BONUS_MAXIMO } from '../../core/utils/bonus';
+import { especieDe } from '../../models/Pokedex';
 
 type Lado = 'izq' | 'der';
 
@@ -91,7 +93,7 @@ export class Batallacomponent implements OnInit, OnDestroy {
   // Arma el equipo de un alumno: su líder (DTO → objeto) + sus Pokémon atrapados (PokéAPI → objetos)
   private cargarEquipo(dto: PokemonJugadorDTO): Observable<LuchadorArena[]> {
     const lider: LuchadorArena = {
-      objeto: new Pokemon(dto.nombre, dto.tipo, dto.vida, dto.ataque, dto.defensa, Pokemon.PUNTOS_MAXIMOS + BONUS_MAXIMO),
+      objeto: new Pokemon(dto.nombre, especieDe(dto), dto.vida, dto.ataque, dto.defensa, Pokemon.PUNTOS_MAXIMOS + BONUS_MAXIMO),
       imagen: this.aS.imagenDe(dto),
       subtitulo: `líder de ${dto.alumno}`,
     };
@@ -109,7 +111,8 @@ export class Batallacomponent implements OnInit, OnDestroy {
 
   retarSalvaje(): void {
     if (!this.miDTO || this.enCurso || this.preparando) return;
-    const salvajes = forkJoin([1, 2, 3].map(() => this.pokeS.salvajeAleatorio())).pipe(
+    const cuantos = 1 + Math.min(2, (this.miDTO.equipo ?? []).length); // tantos salvajes como Pokémon tengas
+    const salvajes = forkJoin(Array.from({ length: cuantos }, () => this.pokeS.salvajeAleatorio())).pipe(
       map(lista => lista.map(s => ({ objeto: s.pokemon, imagen: s.imagen, subtitulo: 'Pokémon salvaje' }))),
     );
     this.preparar(salvajes, null);
@@ -118,7 +121,12 @@ export class Batallacomponent implements OnInit, OnDestroy {
   private preparar(equipoRival$: Observable<LuchadorArena[]>, rivalDTO: PokemonJugadorDTO | null): void {
     this.preparando = true;
     forkJoin([this.cargarEquipo(this.miDTO!), equipoRival$]).subscribe({
-      next: ([mio, suyo]) => { this.preparando = false; this.empezar(mio, suyo, rivalDTO); },
+      next: ([mio, suyo]) => {
+        this.preparando = false;
+        // Batalla pareja: los dos equipos con la misma cantidad de Pokémon (la del más chico)
+        const n = Math.min(mio.length, suyo.length);
+        this.empezar(mio.slice(0, n), suyo.slice(0, n), rivalDTO);
+      },
       error: () => { this.preparando = false; this.notificar('No se pudo cargar a los Pokémon (PokéAPI).', 'error'); this.cdr.detectChanges(); },
     });
     this.cdr.detectChanges();
@@ -227,7 +235,7 @@ export class Batallacomponent implements OnInit, OnDestroy {
       : this.pjS.registrarResultado(this.miDTO!.id, gane);
     guardar$.subscribe({
       next: () => this.listar(),
-      error: () => this.notificar('No se pudo guardar el resultado.', 'error'),
+      error: err => this.notificar(mensajeErrorSupabase(err, 'guardar el resultado'), 'error'),
     });
     this.cdr.detectChanges();
   }

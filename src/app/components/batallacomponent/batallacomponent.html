@@ -1,6 +1,6 @@
 <section class="contenedor">
   <h1>Batallas Pokémon ⚔️</h1>
-  <p class="subtitulo">Pelea con tu equipo de hasta 3 Pokémon contra el equipo de un compañero o contra salvajes. Cuando uno se debilita, entra el siguiente. ¡Cada victoria suma en el ranking!</p>
+  <p class="subtitulo">Pelea con tu equipo contra el de un compañero o contra salvajes. Las batallas son parejas: si tú tienes 1 Pokémon es 1 contra 1, y si los dos tienen equipo de 3, es 3 contra 3. ¡Cada victoria suma en el ranking!</p>
 
   @if (cargando) {
     <p class="hint">Cargando entrenadores…</p>
@@ -9,6 +9,7 @@
   } @else if (!miDTO) {
     <div class="tarjeta centro">
       <p class="grande">Primero necesitas tu propio Pokémon</p>
+      <p class="hint">Ve a «Crea tu Pokémon», escribe tu programa y aprieta <b>Guardar mi Pokémon</b>. Cuando se guarde, aparecerá aquí.</p>
       <a class="btn" routerLink="/crea-tu-pokemon">Crear mi Pokémon con código →</a>
     </div>
   } @else {
