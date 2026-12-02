@@ -14,6 +14,8 @@ import { Pokemon } from '../models/Pokemon';
 export class Pokeapiservice {
   private apiURL = 'https://pokeapi.co/api/v2';
   private imagenesURL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
+  // Imágenes pequeñas (~5 KB) para el juego de siluetas: cuidan el internet del colegio
+  private spritesURL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
   private readonly CANTIDAD = 151;
 
   private lista$?: Observable<PokemonApiDTO[]>;
@@ -28,7 +30,7 @@ export class Pokeapiservice {
         map(resp => resp.results.map((p, i) => ({
           id: i + 1,
           nombre: p.name.charAt(0).toUpperCase() + p.name.slice(1),
-          imagen: `${this.imagenesURL}/${i + 1}.png`,
+          imagen: `${this.spritesURL}/${i + 1}.png`,
         }))),
         shareReplay(1),
       );

@@ -22,3 +22,6 @@
 .atrapados { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
 .atrapados img { width: 64px; height: 64px; object-fit: contain; background: #ffffff10; border-radius: 12px; }
 .extra { font-size: 18px; color: var(--lime); }
+
+/* los sprites son pequeños: se agrandan sin verse borrosos */
+.pokemon, .atrapados img { image-rendering: pixelated; }
