@@ -4,5 +4,6 @@
     @for (e of enlaces; track e.ruta) {
       <a mat-button [routerLink]="e.ruta" routerLinkActive="activo">{{ e.texto }}</a>
     }
+    <button mat-button type="button" class="sonido" (click)="sS.alternar()" [attr.aria-label]="sS.silenciado ? 'Activar sonido' : 'Silenciar'">{{ sS.silenciado ? '🔇' : '🔊' }}</button>
   </nav>
 </mat-toolbar>

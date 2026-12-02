@@ -6,3 +6,9 @@ table { width: 100%; }
 .persona img { width: 38px; height: 38px; border-radius: 10px; background: #ffffff14; }
 .persona small { display: block; font-weight: 400; color: var(--mut); }
 .vacio { padding: 16px; color: var(--mut); }
+
+.cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.lider { position: fixed; left: 50%; top: 90px; transform: translateX(-50%); z-index: 50; background: linear-gradient(90deg, var(--sun), var(--pink)); color: #0a0a12; font: 700 clamp(22px, 3.5vw, 38px) Fredoka, sans-serif; padding: 18px 30px; border-radius: 22px; box-shadow: 0 0 60px rgba(253,224,71,.6); animation: entrar .5s ease-out; text-align: center; max-width: 92vw; }
+@keyframes entrar { from { transform: translate(-50%, -30px) scale(.7); opacity: 0; } }
+.insignias { margin-left: 4px; letter-spacing: 2px; }
+.leyenda { padding-top: 0; }

@@ -13,39 +13,28 @@
     </div>
   } @else {
     @if (yo && rival) {
-      <div class="tarjeta arena">
-        @for (l of [yo, rival]; track $index) {
-          <div class="luchador" [class.golpe]="(turnoGolpeado === 'yo' && l === yo) || (turnoGolpeado === 'rival' && l === rival)" [class.gana]="ganador === l">
-            <img [src]="l.imagen" [alt]="l.objeto.nombre" />
-            <h3>{{ l.objeto.nombre }}</h3>
-            <p class="hint">{{ l.objeto.tipo | tipoemoji }} · de {{ l.dueno }}</p>
-            <div class="vida"><div [style.width.%]="porcentajeVida(l)" [class.baja]="porcentajeVida(l) < 30"></div></div>
-            <p class="hint">❤️ {{ l.objeto.vidaActual }} / {{ l.objeto.vidaMaxima }}</p>
-          </div>
-          @if ($index === 0) { <div class="vs">VS</div> }
-        }
-      </div>
-      @if (enCurso) {
+      <div class="zona-batalla">
+        <app-arenacomponent [izq]="yo" [der]="rival" [ganador]="ganador" />
+
         <div class="tarjeta acciones-turno">
-          @if (miTurno) {
+          @if (enCurso && miTurno) {
             <p class="turno">🎮 ¡Tu turno! ¿Qué hace {{ yo.objeto.nombre }}?</p>
             <div class="botones-turno">
               <button class="btn" type="button" (click)="jugar('atacar')">⚔️ Atacar<small>atacar()</small></button>
-              <button class="btn rosa" type="button" (click)="jugar('especial')">💥 Ataque especial<small>pega x1.8 · 50% de fallar</small></button>
+              <button class="btn rosa" type="button" (click)="jugar('especial')">💥 Ataque especial<small>x1.8 · 50% de fallar</small></button>
               <button class="btn verde" type="button" (click)="jugar('defender')">🛡️ Defenderse<small>el próximo golpe: la mitad</small></button>
               <button class="btn gris" type="button" (click)="jugar('curarse')" [disabled]="yo.objeto.curasRestantes === 0">❤️ Curarse<small>quedan {{ yo.objeto.curasRestantes }}</small></button>
             </div>
-          } @else {
+          } @else if (enCurso) {
             <p class="turno espera">⏳ {{ rival.objeto.nombre }} está pensando…</p>
+          } @else if (ganador) {
+            <p class="turno">{{ ganador === 'izq' ? '🏆 ¡Ganaste! +1 victoria en el ranking.' : '😵 Perdiste. Prueba otra estrategia o cambia tu Pokémon.' }}</p>
+            <button class="btn" type="button" (click)="rival.dto ? retar(rival.dto) : retarSalvaje()">🔁 Revancha</button>
           }
         </div>
-      } @else if (ganador) {
-        <div class="tarjeta acciones-turno">
-          <p class="turno">{{ ganador === yo ? '🏆 ¡Ganaste! Ya sumaste en el ranking.' : '😵 Perdiste. Prueba otra estrategia o cambia tu Pokémon.' }}</p>
+        <div class="tarjeta registro codigo">
+          @for (linea of registro.slice(0, 6); track $index) { <p [class.ultima]="$index === 0">{{ linea }}</p> }
         </div>
-      }
-      <div class="tarjeta registro codigo">
-        @for (linea of registro.slice(0, 7); track $index) { <p [class.ultima]="$index === 0">{{ linea }}</p> }
       </div>
     }
 
@@ -53,24 +42,27 @@
       <div class="cabecera">
         <h2>Elige a tu rival</h2>
         <div class="acciones">
+          <input class="buscador" type="search" placeholder="🔍 Buscar compañero…" [value]="buscar" (input)="buscar = $any($event.target).value" aria-label="Buscar rival" />
           <button class="btn gris" type="button" (click)="listar()">🔄 Actualizar</button>
-          <button class="btn rosa" type="button" (click)="retarSalvaje()" [disabled]="enCurso">🌿 Pelear con un Pokémon salvaje</button>
+          <button class="btn rosa" type="button" (click)="retarSalvaje()" [disabled]="enCurso">🌿 Pokémon salvaje</button>
         </div>
       </div>
       <p class="hint">Tu Pokémon: <b>{{ miDTO.nombre }}</b> ({{ miDTO.tipo | tipoemoji }}) · {{ miDTO.victorias }} victorias · {{ miDTO.derrotas }} derrotas</p>
-      @if (rivales.length) {
+      @if (rivalesFiltrados.length) {
         <div class="rivales">
-          @for (r of rivales; track r.id) {
+          @for (r of rivalesFiltrados; track r.id) {
             <button class="rival" type="button" (click)="retar(r)" [disabled]="enCurso">
-              <img [src]="aS.dePokemon(r.nombre, r.tipo)" [alt]="r.nombre" />
+              <img [src]="aS.imagenDe(r)" [alt]="r.nombre" />
               <span class="nombre">{{ r.nombre }}</span>
               <span class="hint">{{ r.tipo | tipoemoji }} · de {{ r.alumno }}</span>
-              <span class="hint">❤️ {{ r.vida }} ⚔️ {{ r.ataque }} 🛡️ {{ r.defensa }}</span>
+              <span class="hint">❤️ {{ r.vida }} ⚔️ {{ r.ataque }} 🛡️ {{ r.defensa }} · 🏆 {{ r.victorias }}</span>
             </button>
           }
         </div>
+      } @else if (buscar) {
+        <p class="hint">No hay nadie con «{{ buscar }}».</p>
       } @else {
-        <p class="hint">Todavía nadie más creó su Pokémon. Mientras tanto, practica con un Pokémon salvaje. 🌿</p>
+        <p class="hint">Todavía nadie más creó su Pokémon. Mientras tanto, pelea con un Pokémon salvaje. 🌿</p>
       }
     </div>
   }

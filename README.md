@@ -13,7 +13,9 @@ Está hecho en **Angular 21 + Angular Material**, con **Supabase** para la base 
 | ¿Quién es ese Pokémon? | `/quien-es` | Adivinan siluetas en 60 s. Su puntaje entra al ranking |
 | Crea tu Pokémon | `/crea-tu-pokemon` | Escriben `new Pokemon("Chispita", "fuego", 40, 35, 25)` repartiendo 100 puntos |
 | Batallas | `/batalla` | Pelean por turnos contra compañeros o salvajes: eligen Atacar, Ataque especial, Defenderse o Curarse. Cada victoria suma al ranking |
-| Ranking | `/ranking` | Los 2 rankings en vivo (se actualizan cada 5 s). Para el proyector |
+| Ranking | `/ranking` | Los 2 rankings en vivo, con insignias y aviso de "¡nuevo líder!" con confeti. Para el proyector |
+| Gran Torneo | `/torneo` | Todos los Pokémon de la clase pelean en llaves eliminatorias hasta que queda un campeón |
+| Panel | `/admin` | Solo para ustedes (con PIN): borrar un nombre inapropiado o reiniciar todo |
 | Cierre | `/cierre` | Pantalla final sobre la carrera |
 
 ---
@@ -50,7 +52,7 @@ Sin Supabase configurado, el juego de siluetas funciona, pero no se guardan punt
 
 **Seguridad (por si les preguntan):** la app solo puede **leer** las tablas, **insertar puntajes** y usar 2 funciones de la base de datos (`guardar_pokemon` y `registrar_batalla`). Nadie puede borrar ni editar a mano los Pokémon de otro. Además, la base de datos vuelve a revisar la regla de los 100 puntos.
 
-**Antes de la clase**, en el SQL Editor:
+**Antes de la clase**, entren a `/admin` y aprieten **Reiniciar todo**, o en el SQL Editor:
 ```sql
 delete from public.puntajes;
 delete from public.pokemones;
@@ -112,6 +114,14 @@ src/app/
 
 ---
 
+## 5.1 Novedades
+- **Arena animada:** los Pokémon flotan, saltan al atacar, lanzan proyectiles según su tipo (💧🔥⚡🍃🪨⭐), tiemblan al recibir golpes, se caen al perder y saltan al ganar. Componente reutilizable `arenacomponent`.
+- **Sonidos** generados con la Web Audio API (`sonidoservice.ts`), con botón 🔊/🔇 en el menú.
+- **Elegir apariencia:** robots de DiceBear o un Pokémon real de la PokéAPI.
+- **Filtro de nombres** (`core/utils/filtro-nombres.ts`): bloquea groserías en nombres de jugadores y Pokémon.
+- **QR** para entrar (API de api.qrserver.com) en el botón "Mostrar QR" del inicio.
+- **Panel `/admin`** con PIN. El PIN se revisa dentro de Supabase. **Cámbienlo** en la función `pin_correcto` del SQL (viene `2468`).
+
 ## 6. Guion de la clase (unos 45 min)
 
 | Min | Qué pasa | Qué dicen ustedes |
@@ -120,7 +130,8 @@ src/app/
 | 3–18 | **¿Quién es ese Pokémon?** con el ranking en el proyector | "¡El primero del ranking gana!" |
 | 18–23 | Explicar POO con la clase Pokemon (abrir el desplegable 👀) | "Una clase es un molde, un objeto es lo que creas con él" |
 | 23–38 | **Crea tu Pokémon + Batallas** | "¿Qué estrategia van a usar con sus 100 puntos?" |
-| 38–43 | **Cierre** (`/cierre`) y premiar a los campeones | "Esto es Ingeniería de Sistemas de Información" |
+| 38–42 | **🏆 Gran Torneo** en el proyector (`/torneo`) | "¡Todos sus Pokémon van a pelear!" |
+| 42–45 | **Cierre** (`/cierre`) y premiar a los campeones | "Esto es Ingeniería de Sistemas de Información" |
 
 **Tips:**
 - Dejen `/ranking` abierto en el proyector todo el tiempo.

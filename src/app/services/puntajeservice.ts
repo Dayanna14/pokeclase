@@ -20,6 +20,13 @@ export class Puntajeservice {
       .post<void>(this.apiURL, puntaje, { headers: this.headers.set('Prefer', 'return=minimal') });
   }
 
+  // Todos los nombres que tienen puntajes (para el panel)
+  alumnos(): Observable<string[]> {
+    return this.http
+      .get<{ alumno: string }[]>(this.apiURL, { headers: this.headers, params: { select: 'alumno' } })
+      .pipe(map(lista => [...new Set(lista.map(x => x.alumno))]));
+  }
+
   // Top 10: el mejor puntaje de cada alumno
   ranking(): Observable<PuntajeDTOList[]> {
     return this.http

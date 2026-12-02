@@ -1,6 +1,10 @@
 <section class="contenedor">
   <h1>🏆 Ranking de la clase</h1>
-  <p class="subtitulo">Se actualiza solo cada 5 segundos.</p>
+  <div class="cabecera">
+    <p class="subtitulo">Se actualiza solo cada 5 segundos. ¡Déjalo en el proyector!</p>
+    <a class="btn" routerLink="/torneo">🏆 Iniciar el Gran Torneo</a>
+  </div>
+  @if (avisoLider) { <div class="lider">{{ avisoLider }}</div> }
   @if (errorConexion) { <p class="aviso error">No se pudo conectar con Supabase. Revisa la URL y la key en environment.ts.</p> }
 
   <div class="grid2 tablas">
@@ -13,7 +17,7 @@
         </ng-container>
         <ng-container matColumnDef="c2">
           <th mat-header-cell *matHeaderCellDef>Jugador</th>
-          <td mat-cell *matCellDef="let p"><span class="persona"><img [src]="p.avatar" alt="" />{{ p.alumno }}</span></td>
+          <td mat-cell *matCellDef="let p"><span class="persona"><img [src]="p.avatar" alt="" /><span>{{ p.alumno }}<small class="insignias">@for (i of iS.dePuntaje(p.puntaje); track i.icono) {<span [title]="i.nombre">{{ i.icono }}</span>}</small></span></span></td>
         </ng-container>
         <ng-container matColumnDef="c3">
           <th mat-header-cell *matHeaderCellDef class="num">Puntos</th>
@@ -34,7 +38,7 @@
         </ng-container>
         <ng-container matColumnDef="c2">
           <th mat-header-cell *matHeaderCellDef>Pokémon</th>
-          <td mat-cell *matCellDef="let p"><span class="persona"><img [src]="aS.dePokemon(p.nombre, p.tipo)" alt="" /><span>{{ p.nombre }}<small>{{ p.tipo | tipoemoji }} · {{ p.alumno }}</small></span></span></td>
+          <td mat-cell *matCellDef="let p"><span class="persona"><img [src]="aS.imagenDe(p)" alt="" /><span>{{ p.nombre }}<small>{{ p.tipo | tipoemoji }} · {{ p.alumno }} @for (i of iS.deBatallas(p.victorias, p.derrotas); track i.icono) {<span [title]="i.nombre">{{ i.icono }}</span>}</small></span></span></td>
         </ng-container>
         <ng-container matColumnDef="c3">
           <th mat-header-cell *matHeaderCellDef class="num">Gana</th>
@@ -50,4 +54,8 @@
       </table>
     </div>
   </div>
+</section>
+
+<section class="contenedor leyenda">
+  <p class="hint">Insignias: 👀 50+ pts · 📖 120+ pts · 🧠 200+ pts · 🥊 primera victoria · ⚔️ 5 victorias · 🐉 10 victorias · 🔥 10 batallas</p>
 </section>

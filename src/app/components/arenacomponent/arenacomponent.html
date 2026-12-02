@@ -1,0 +1,31 @@
+<div class="arena">
+  <div class="cielo"></div>
+  <div class="suelo"></div>
+
+  @for (lado of ['der', 'izq']; track lado) {
+    @let l = lado === 'izq' ? izq : der;
+    @if (l) {
+      <div class="info" [class]="'info info-' + lado">
+        <div class="fila"><b>{{ l.objeto.nombre }}</b><span>{{ l.objeto.tipo | tipoemoji }}</span></div>
+        <div class="vida"><div [style.width.%]="porcentaje(l)" [class.media]="porcentaje(l) < 50" [class.baja]="porcentaje(l) < 25"></div></div>
+        <div class="fila chico"><span>{{ l.subtitulo }}</span><span>❤️ {{ l.objeto.vidaActual }}/{{ l.objeto.vidaMaxima }}</span></div>
+      </div>
+
+      <div class="puesto" [class]="'puesto puesto-' + lado">
+        <div class="plataforma"></div>
+        <div class="luchador" [class]="'luchador ' + estado[lado]"
+             [class.derrotado]="!l.objeto.estaVivo()" [class.gana]="ganador === lado">
+          <img [src]="l.imagen" [alt]="l.objeto.nombre" [class.mira-izq]="lado === 'der'" />
+          @if (l.objeto.defendiendo) { <div class="escudo"></div> }
+        </div>
+        @for (f of flotantes; track f.id) {
+          @if (f.lado === lado) { <span [class]="'flotante ' + f.clase">{{ f.texto }}</span> }
+        }
+      </div>
+    }
+  }
+
+  @for (p of proyectiles; track p.id) {
+    <span class="proyectil" [class]="'proyectil hacia-' + p.hacia" [class.especial]="p.especial" [class.falla]="p.falla">{{ p.emoji }}</span>
+  }
+</div>

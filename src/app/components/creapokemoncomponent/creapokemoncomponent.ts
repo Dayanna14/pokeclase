@@ -7,6 +7,8 @@ import { Pokemonjugadorservice } from '../../services/pokemonjugadorservice';
 import { Jugadorservice } from '../../services/jugadorservice';
 import { Avatarservice } from '../../services/avatarservice';
 import { TipoemojiPipe } from '../../pipes/tipoemoji-pipe';
+import { Pokeapiservice } from '../../services/pokeapiservice';
+import { esNombreInapropiado } from '../../core/utils/filtro-nombres';
 
 @Component({
   selector: 'app-creapokemoncomponent',
@@ -23,8 +25,16 @@ export class Creapokemoncomponent implements OnInit {
   readonly tipos = Pokemon.TIPOS;
   readonly maximo = Pokemon.PUNTOS_MAXIMOS;
 
+  // Apariencia: un robot generado o un Pokémon real de la PokéAPI
+  imagen = '';
+  pestana: 'robots' | 'pokemon' = 'robots';
+  robots: string[] = [];
+  pokemonesReales: { nombre: string; sprite: string }[] = [];
+  buscarImagen = '';
+
   constructor(
     private pjS: Pokemonjugadorservice,
+    private pokeS: Pokeapiservice,
     private jS: Jugadorservice,
     public aS: Avatarservice,
     private cdr: ChangeDetectorRef,
@@ -32,6 +42,14 @@ export class Creapokemoncomponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.robots = this.aS.robots();
+    this.pokeS.list().subscribe({
+      next: data => {
+        this.pokemonesReales = data.map(p => ({ nombre: p.nombre, sprite: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png` }));
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
     this.leerCodigo();
     // Si ya creó uno antes, lo mostramos en el código
     this.pjS.buscarPorAlumno(this.jS.getNombre()).subscribe({
@@ -39,12 +57,27 @@ export class Creapokemoncomponent implements OnInit {
         if (p) {
           this.codigo = `const miPokemon = new Pokemon("${p.nombre}", "${p.tipo}", ${p.vida}, ${p.ataque}, ${p.defensa});`;
           this.guardado = true;
+          this.imagen = p.imagen ?? '';
           this.leerCodigo();
         }
         this.cdr.detectChanges();
       },
       error: () => {},
     });
+  }
+
+  get imagenActual(): string {
+    return this.pokemon ? (this.imagen || this.aS.dePokemon(this.pokemon.nombre, this.pokemon.tipo)) : '';
+  }
+
+  get realesFiltrados() {
+    const t = this.buscarImagen.trim().toLowerCase();
+    return t ? this.pokemonesReales.filter(p => p.nombre.toLowerCase().includes(t)) : this.pokemonesReales;
+  }
+
+  elegirImagen(url: string): void {
+    this.imagen = url;
+    this.guardado = false;
   }
 
   get puntosUsados(): number {
@@ -72,6 +105,7 @@ export class Creapokemoncomponent implements OnInit {
     }
     try {
       // Aquí se ejecuta el CONSTRUCTOR de la clase, que valida los datos
+      if (esNombreInapropiado(m[1])) throw new Error('Ese nombre no está permitido 🙅 Elige otro.');
       this.pokemon = new Pokemon(m[1].trim(), m[2].trim().toLowerCase(), Number(m[3]), Number(m[4]), Number(m[5]));
       this.error = '';
     } catch (e) {
@@ -89,6 +123,7 @@ export class Creapokemoncomponent implements OnInit {
       vida: this.pokemon.vida,
       ataque: this.pokemon.ataque,
       defensa: this.pokemon.defensa,
+      imagen: this.imagen,
     };
     this.guardando = true;
     this.pjS.guardar(dto).subscribe({

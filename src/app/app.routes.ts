@@ -5,6 +5,8 @@ import { Creapokemoncomponent } from './components/creapokemoncomponent/creapoke
 import { Batallacomponent } from './components/batallacomponent/batallacomponent';
 import { Rankingcomponent } from './components/rankingcomponent/rankingcomponent';
 import { Cierrecomponent } from './components/cierrecomponent/cierrecomponent';
+import { Torneocomponent } from './components/torneocomponent/torneocomponent';
+import { Admincomponent } from './components/admincomponent/admincomponent';
 import { jugadorGuard } from './core/guards/jugador-guard';
 
 export const routes: Routes = [
@@ -15,5 +17,7 @@ export const routes: Routes = [
   { path: 'batalla', component: Batallacomponent, canActivate: [jugadorGuard] },
   { path: 'ranking', component: Rankingcomponent },
   { path: 'cierre', component: Cierrecomponent },
+  { path: 'torneo', component: Torneocomponent },
+  { path: 'admin', component: Admincomponent },
   { path: '**', redirectTo: 'inicio' },
 ];

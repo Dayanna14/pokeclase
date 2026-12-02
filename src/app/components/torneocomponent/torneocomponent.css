@@ -1,0 +1,20 @@
+.centro { text-align: center; margin-top: 22px; }
+.grande { font: 700 28px Fredoka, sans-serif; margin: 0 0 12px; }
+.mini-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.mini-lista img { width: 56px; height: 56px; object-fit: contain; border-radius: 12px; background: #ffffff10; }
+.controles { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
+select { margin-left: 8px; min-height: 44px; border-radius: 12px; background: #0b0b14; color: #fff; border: 1px solid var(--line); padding: 0 10px; font: inherit; }
+.pelea { margin-top: 22px; }
+.relato { font-size: 17px; color: var(--sun); text-align: center; min-height: 28px; }
+.campeon { text-align: center; margin-top: 22px; }
+.corona { font-size: 64px; margin: 0; animation: brillo 1s infinite alternate; }
+@keyframes brillo { to { transform: scale(1.15) rotate(-6deg); } }
+.campeon img { width: 220px; height: 220px; object-fit: contain; filter: drop-shadow(0 0 30px #fde047); }
+.campeon h2 { font-size: clamp(30px, 5vw, 52px); color: var(--sun); }
+.entrenador { font-size: 22px; }
+.llaves { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 14px; overflow-x: auto; margin-top: 20px; padding-bottom: 6px; }
+.ronda h3 { font-size: 18px; margin-bottom: 8px; color: var(--sun); }
+.combate { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--line); font-weight: 800; }
+.combate small { color: var(--mut); }
+.gano { color: var(--lime); }
+.perdio { color: var(--mut); text-decoration: line-through; }

@@ -1,0 +1,65 @@
+<section class="contenedor">
+  <h1>🏆 El Gran Torneo</h1>
+  <p class="subtitulo">Todos los Pokémon de la clase pelean en llaves eliminatorias. ¡Solo uno será el campeón!</p>
+
+  @switch (estado) {
+    @case ('cargando') { <p class="hint">Cargando participantes…</p> }
+    @case ('listo') {
+      <div class="tarjeta centro">
+        <p class="grande">{{ participantes.length }} Pokémon inscritos</p>
+        <div class="mini-lista">
+          @for (p of participantes; track p.id) { <img [src]="aS.imagenDe(p)" [alt]="p.nombre" [title]="p.nombre + ' de ' + p.alumno" /> }
+        </div>
+        @if (participantes.length >= 2) {
+          <div class="controles">
+            <label>Velocidad
+              <select (change)="velocidad = +$any($event.target).value">
+                <option value="1000">Lenta</option><option value="700" selected>Normal</option><option value="350">Rápida</option>
+              </select>
+            </label>
+            <button class="btn" type="button" (click)="iniciar()">¡Iniciar torneo! 🔥</button>
+          </div>
+        } @else {
+          <p class="hint">Se necesitan al menos 2 Pokémon creados.</p>
+        }
+      </div>
+    }
+    @case ('peleando') {
+      <div class="pelea">
+        <app-arenacomponent [izq]="izq" [der]="der" [ganador]="ganadorLado" />
+        <p class="relato codigo">{{ relato }}</p>
+      </div>
+    }
+    @case ('campeon') {
+      @if (campeon) {
+        <div class="tarjeta campeon">
+          <p class="corona">👑</p>
+          <img [src]="aS.imagenDe(campeon)" [alt]="campeon.nombre" />
+          <h2>¡{{ campeon.nombre }} es el CAMPEÓN!</h2>
+          <p class="entrenador">Entrenador: <b>{{ campeon.alumno }}</b></p>
+          <div class="controles">
+            <button class="btn" type="button" (click)="iniciar()">🔁 Otro torneo</button>
+            <a class="btn gris" routerLink="/cierre">Ir al cierre →</a>
+          </div>
+        </div>
+      }
+    }
+  }
+
+  @if (rondas.length) {
+    <div class="llaves">
+      @for (ronda of rondas; track $index; let i = $index) {
+        <div class="tarjeta ronda">
+          <h3>{{ nombreRonda(i) }}</h3>
+          @for (c of ronda; track $index) {
+            <div class="combate">
+              <span [class.gano]="c.ganador === c.a" [class.perdio]="c.ganador && c.ganador !== c.a">{{ c.a.nombre }}</span>
+              <small>vs</small>
+              <span [class.gano]="c.b && c.ganador === c.b" [class.perdio]="c.b && c.ganador && c.ganador !== c.b">{{ c.b ? c.b.nombre : '(pasa directo)' }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>

@@ -1,33 +1,22 @@
 .centro { text-align: center; padding: 40px 16px; margin-top: 20px; }
 .grande { font: 700 26px Fredoka, sans-serif; margin: 0 0 16px; }
-.arena { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 22px; }
-.luchador { text-align: center; padding: 10px; border-radius: 18px; transition: transform .15s; }
-.luchador img { width: 150px; height: 150px; object-fit: contain; border-radius: 22px; background: #ffffff10; }
-.luchador h3 { font-size: 26px; margin-top: 8px; }
-.luchador p { margin: 4px 0; }
-.luchador.golpe img { animation: golpe .4s; }
-.luchador.gana { box-shadow: 0 0 0 2px var(--sun), 0 0 30px rgba(253,224,71,.35); }
-@keyframes golpe { 25% { transform: translateX(-10px); filter: brightness(2) hue-rotate(300deg); } 75% { transform: translateX(10px); } }
-.vs { font: 700 40px Fredoka, sans-serif; color: var(--pink); }
-.vida { height: 14px; background: #23233a; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-.vida div { height: 100%; background: var(--lime); transition: width .4s; }
-.vida div.baja { background: var(--pink); }
-.registro { margin: 14px 0 20px; font-size: 15px; min-height: 120px; }
+.zona-batalla { margin: 22px 0 20px; display: grid; gap: 14px; }
+.acciones-turno { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.turno { font: 700 22px Fredoka, sans-serif; margin: 0; color: var(--sun); width: 100%; }
+.turno.espera { color: var(--mut); }
+.botones-turno { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.botones-turno .btn { flex-direction: column; justify-content: center; min-height: 64px; padding: 8px 10px; gap: 2px; }
+.botones-turno small { font-size: 12px; font-weight: 700; opacity: .8; }
+.registro { font-size: 15px; }
 .registro p { margin: 4px 0; color: var(--mut); }
 .registro p.ultima { color: var(--sun); font-weight: 800; }
 .cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 .acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.buscador { min-height: 48px; border-radius: 14px; border: 1px solid var(--line); background: #0b0b14; color: #fff; padding: 0 14px; font: 16px Nunito, sans-serif; }
 .rivales { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
 .rival { display: grid; justify-items: center; gap: 2px; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--card2); color: var(--ink); cursor: pointer; font: inherit; transition: transform .1s, border-color .1s; }
 .rival:hover:not(:disabled) { border-color: var(--sun); transform: translateY(-3px); }
 .rival:disabled { opacity: .5; cursor: not-allowed; }
-.rival img { width: 80px; height: 80px; }
+.rival img { width: 80px; height: 80px; object-fit: contain; }
 .rival .nombre { font: 700 20px Fredoka, sans-serif; }
-@media (max-width: 640px) { .arena { grid-template-columns: 1fr; } .vs { text-align: center; } }
-.acciones-turno { margin-top: 14px; }
-.turno { font: 700 22px Fredoka, sans-serif; margin: 0 0 12px; color: var(--sun); }
-.turno.espera { color: var(--mut); margin: 0; }
-.botones-turno { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.botones-turno .btn { flex-direction: column; justify-content: center; min-height: 64px; padding: 8px 10px; gap: 2px; }
-.botones-turno small { font-size: 12px; font-weight: 700; opacity: .8; }
 @media (max-width: 760px) { .botones-turno { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

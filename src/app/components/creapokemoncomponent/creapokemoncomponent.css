@@ -19,3 +19,12 @@
 .clase { margin-top: 20px; }
 .clase summary { cursor: pointer; font: 700 20px Fredoka, sans-serif; }
 pre { background: #0b0b14; border: 1px solid var(--line); border-radius: 14px; padding: 16px; font-size: 14px; line-height: 1.6; overflow-x: auto; color: #f3f4ff; }
+
+.galeria { margin-top: 20px; }
+.pestanas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; padding: 4px; }
+.opcion-img { background: #0b0b14; border: 2px solid var(--line); border-radius: 14px; padding: 4px; cursor: pointer; aspect-ratio: 1; }
+.opcion-img img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.opcion-img:hover { border-color: var(--cyan); }
+.opcion-img.elegida { border-color: var(--sun); box-shadow: 0 0 16px rgba(253,224,71,.5); }
+.buscador { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #0b0b14; color: #fff; padding: 0 14px; font: 16px Nunito, sans-serif; margin-bottom: 10px; }

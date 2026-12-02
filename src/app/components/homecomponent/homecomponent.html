@@ -15,6 +15,8 @@
             <mat-error>Escribe tu nombre para jugar</mat-error>
           } @else if (form.get('nombre')?.hasError('minlength')) {
             <mat-error>Mínimo 2 letras</mat-error>
+          } @else if (form.get('nombre')?.hasError('inapropiado')) {
+            <mat-error>Ese nombre no está permitido 🙅 Usa otro.</mat-error>
           }
         </mat-form-field>
         <p class="hint">Tu avatar se genera solo con tu nombre (API de DiceBear).</p>
@@ -29,8 +31,20 @@
   </div>
 
   <div class="pasos">
+    <button class="btn gris qr-btn" type="button" (click)="mostrarQR = true">📱 Mostrar QR para entrar</button>
     <a class="tarjeta paso" routerLink="/quien-es"><span class="num">1</span><div><h3>¿Quién es ese Pokémon?</h3><p class="hint">Adivina la silueta. 60 segundos, rachas y ranking.</p></div></a>
     <a class="tarjeta paso" routerLink="/crea-tu-pokemon"><span class="num">2</span><div><h3>Crea tu Pokémon</h3><p class="hint">Escríbelo con código: <code>new Pokemon(...)</code></p></div></a>
     <a class="tarjeta paso" routerLink="/batalla"><span class="num">3</span><div><h3>Batallas</h3><p class="hint">Reta a los Pokémon de tus compañeros.</p></div></a>
   </div>
 </section>
+
+@if (mostrarQR) {
+  <div class="qr-capa" (click)="mostrarQR = false">
+    <div class="qr-caja">
+      <h2>¡Escanea y juega! ⚡</h2>
+      <img [src]="qr" alt="Código QR con el link de PokéClase" />
+      <p class="qr-link">{{ link }}</p>
+      <p class="hint">Toca en cualquier parte para cerrar</p>
+    </div>
+  </div>
+}

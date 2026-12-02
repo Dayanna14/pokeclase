@@ -6,6 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { Jugadorservice } from '../../services/jugadorservice';
 import { Avatarservice } from '../../services/avatarservice';
+import { nombreApropiadoValidator } from '../../core/utils/filtro-nombres';
 
 @Component({
   selector: 'app-homecomponent',
@@ -16,6 +17,13 @@ import { Avatarservice } from '../../services/avatarservice';
 export class Homecomponent {
   form: FormGroup;
   nombreActual = '';
+  mostrarQR = false;
+  readonly link = window.location.origin;
+
+  // API de QR: convierte el link de la página en un código QR para escanear con el celular
+  get qr(): string {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=10&data=${encodeURIComponent(this.link)}`;
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -25,7 +33,7 @@ export class Homecomponent {
   ) {
     this.nombreActual = this.jS.getNombre();
     this.form = this.fb.group({
-      nombre: [this.nombreActual, [Validators.required, Validators.minLength(2), Validators.maxLength(20)]],
+      nombre: [this.nombreActual, [Validators.required, Validators.minLength(2), Validators.maxLength(20), nombreApropiadoValidator]],
     });
   }
 

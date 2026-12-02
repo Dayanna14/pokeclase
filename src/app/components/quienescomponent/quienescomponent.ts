@@ -7,6 +7,8 @@ import { Jugadorservice } from '../../services/jugadorservice';
 import { Avatarservice } from '../../services/avatarservice';
 import { PokemonApiDTO } from '../../models/PokemonApiDTO';
 import { PuntajeDTOInsert } from '../../models/PuntajeDTOInsert';
+import { Sonidoservice } from '../../services/sonidoservice';
+import { lanzarConfeti } from '../../core/utils/confeti';
 
 @Component({
   selector: 'app-quienescomponent',
@@ -35,6 +37,7 @@ export class Quienescomponent implements OnInit, OnDestroy {
     private pS: Puntajeservice,
     private jS: Jugadorservice,
     private aS: Avatarservice,
+    private sS: Sonidoservice,
     private cdr: ChangeDetectorRef,
     private snackBar: MatSnackBar,
   ) {}
@@ -90,8 +93,10 @@ export class Quienescomponent implements OnInit, OnDestroy {
       this.racha++;
       this.aciertos++;
       this.puntos += 10 + Math.min(this.racha - 1, 5) * 2; // la racha da puntos extra
+      this.sS.acierto();
     } else {
       this.racha = 0;
+      this.sS.error();
     }
     setTimeout(() => {
       if (this.estado === 'jugando') this.siguiente();
@@ -103,6 +108,8 @@ export class Quienescomponent implements OnInit, OnDestroy {
     this.estado = 'fin';
     this.elegido = null;
     if (this.puntos === 0) return;
+    this.sS.victoria();
+    lanzarConfeti(80);
 
     const puntaje: PuntajeDTOInsert = {
       alumno: this.jS.getNombre(),

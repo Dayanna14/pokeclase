@@ -1,0 +1,35 @@
+<section class="contenedor">
+  <h1>🔐 Panel de expositores</h1>
+  @if (!autorizado) {
+    <form class="tarjeta pin" [formGroup]="form" (ngSubmit)="ingresar()">
+      <p class="subtitulo">Solo para el equipo. Ingresa el PIN que pusieron en el SQL de Supabase.</p>
+      <mat-form-field appearance="outline">
+        <mat-icon matPrefix>lock</mat-icon>
+        <mat-label>PIN</mat-label>
+        <input matInput type="password" formControlName="pin" autocomplete="off" />
+        @if (form.get('pin')?.hasError('required')) { <mat-error>Escribe el PIN</mat-error> }
+      </mat-form-field>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  } @else {
+    <div class="tarjeta">
+      <div class="cabecera">
+        <h2>Jugadores ({{ jugadores.length }})</h2>
+        <div class="acciones">
+          <button class="btn gris" type="button" (click)="listar()">🔄 Actualizar</button>
+          <button class="btn rosa" type="button" (click)="reiniciar()">{{ confirmarReinicio ? '¿Seguro? Toca otra vez' : '🧹 Reiniciar todo (dejar en cero)' }}</button>
+          <button class="btn gris" type="button" (click)="salir()">Salir</button>
+        </div>
+      </div>
+      <p class="hint">Borrar un jugador elimina sus puntajes y su Pokémon. No se puede deshacer.</p>
+      @for (j of jugadores; track j.alumno) {
+        <div class="fila">
+          <span><b>{{ j.alumno }}</b> · Pokémon: {{ j.pokemon }}</span>
+          <button class="btn rosa chico" type="button" (click)="borrar(j.alumno)">{{ confirmarBorrar === j.alumno ? '¿Seguro?' : '🗑️ Borrar' }}</button>
+        </div>
+      } @empty {
+        <p class="hint">No hay jugadores todavía.</p>
+      }
+    </div>
+  }
+</section>

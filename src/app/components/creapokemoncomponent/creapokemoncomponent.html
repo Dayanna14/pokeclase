@@ -20,7 +20,7 @@
       <h2>2. Tu objeto</h2>
       @if (pokemon) {
         <div class="carta">
-          <img [src]="aS.dePokemon(pokemon.nombre, pokemon.tipo)" alt="Tu Pokémon" />
+          <img [src]="imagenActual" alt="Tu Pokémon" />
           <div>
             <h3>{{ pokemon.nombre }}</h3>
             <p class="tipo">{{ pokemon.tipo | tipoemoji }}</p>
@@ -38,6 +38,32 @@
       }
     </div>
   </div>
+
+  @if (pokemon) {
+    <div class="tarjeta galeria">
+      <h2>3. Elige cómo se ve 🎨</h2>
+      <div class="pestanas">
+        <button type="button" class="btn" [class.gris]="pestana !== 'robots'" (click)="pestana = 'robots'">🤖 Robots</button>
+        <button type="button" class="btn" [class.gris]="pestana !== 'pokemon'" (click)="pestana = 'pokemon'">⚡ Pokémon</button>
+        <button type="button" class="btn gris" (click)="elegirImagen('')">↺ El generado con su nombre</button>
+      </div>
+      @if (pestana === 'robots') {
+        <div class="cuadricula">
+          @for (r of robots; track r) {
+            <button type="button" class="opcion-img" [class.elegida]="imagen === r" (click)="elegirImagen(r)"><img [src]="r" alt="Robot" /></button>
+          }
+        </div>
+      } @else {
+        <input class="buscador" type="search" placeholder="🔍 Buscar Pokémon…" [value]="buscarImagen" (input)="buscarImagen = $any($event.target).value" aria-label="Buscar Pokémon" />
+        <div class="cuadricula">
+          @for (p of realesFiltrados; track p.sprite) {
+            <button type="button" class="opcion-img" [class.elegida]="imagen === p.sprite" (click)="elegirImagen(p.sprite)" [title]="p.nombre"><img [src]="p.sprite" [alt]="p.nombre" loading="lazy" /></button>
+          }
+        </div>
+      }
+      <p class="hint">Después de elegir, aprieta <b>Guardar mi Pokémon</b>.</p>
+    </div>
+  }
 
   <details class="tarjeta clase">
     <summary>👀 ¿Cómo está hecha la clase Pokemon? (Programación Orientada a Objetos)</summary>

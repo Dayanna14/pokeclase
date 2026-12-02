@@ -11,3 +11,10 @@ mat-form-field { width: 100%; }
 .num { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--sun), var(--pink)); color: #0a0a12; font: 700 22px Fredoka, sans-serif; }
 @media (max-width: 860px) { .portada { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .registro { grid-template-columns: 1fr; justify-items: center; } }
+
+.qr-btn { justify-self: start; }
+.qr-capa { position: fixed; inset: 0; z-index: 100; background: rgba(5,5,10,.88); display: grid; place-items: center; cursor: pointer; }
+.qr-caja { text-align: center; background: var(--card); border: 2px solid var(--sun); border-radius: 26px; padding: 26px; }
+.qr-caja h2 { font-size: 36px; color: var(--sun); margin-bottom: 14px; }
+.qr-caja img { width: min(420px, 80vw); height: auto; background: #fff; border-radius: 16px; }
+.qr-link { font: 700 clamp(20px, 3vw, 30px) Fredoka, sans-serif; margin: 12px 0 4px; }

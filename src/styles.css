@@ -45,3 +45,8 @@ code { font-size: 14px; background: #23233a; color: #7dd3fc; padding: 1px 6px; b
 .noti-error .mat-mdc-snack-bar-container .mdc-snackbar__surface { background: #7a1d3a !important; }
 .mat-mdc-table { background: transparent !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Confeti */
+.confeti-capa { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.confeti-capa i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: confeti linear forwards; }
+@keyframes confeti { to { transform: translate(var(--x), 105vh) rotate(var(--giro)); } }
